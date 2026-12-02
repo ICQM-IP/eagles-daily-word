@@ -72,6 +72,14 @@ export async function makeFirebase() {
         return added;
       });
     },
+    async renameInvite(email,nickname) {
+      const target = ref('invites',email);
+      return runTransaction(db,async tx => {
+        const invite = (await tx.get(target)).data();
+        if (!invite || invite.uid) throw Error('名單已變更，請重新載入隊員管理。');
+        tx.update(target,{nickname});
+      });
+    },
     async removeInvite(email) {
       const target = ref('invites',email);
       return runTransaction(db,async (tx) => {

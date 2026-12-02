@@ -2,7 +2,7 @@ import {firebaseConfig} from './config.js';
 import {dateKey, midnight, endDate, dayDate, readable, todayIndex, stages,
   stageIndex, currentPlan, parseDays, sequence} from './model.js';
 import {drawBirds} from './birds.js';
-import {makeDemo} from './demo.js';
+import {makeDemo} from './demo.js?v=20261202-nicknames';
 
 const header = document.querySelector('#header');
 const main = document.querySelector('#main');
@@ -301,8 +301,21 @@ async function adminMembers() {
   const linked = new Map(invites.filter(item => item.uid).map(item => [item.uid,item.id]));
   const registered = new Set(invites.map(item => item.id));
   const pending = invites.filter(item => !item.uid).sort((a,b) => names.compare(a.nickname,b.nickname));
-  const memberRow = member => '<form class="member-form" data-uid="' + escape(member.id) + '"><label>暱稱<input name="nickname" maxlength="32" required value="' + escape(member.nickname) + '"></label><input name="active" type="hidden" value="' + (member.active ? 'yes' : 'no') + '"><span class="muted">' + escape(linked.get(member.id) ?? '') + '</span>' +
-    (member.active ? button('儲存','button secondary') : '') + '<button type="button" class="text-button" data-action="' + (member.active ? 'remove-member' : 'restore-member') + '" data-id="' + escape(member.id) + '">' + (member.active ? '移除隊員' : '重新啟用') + '</button></form>';
+  const teachers = sortedMembers(allMembers.filter(member => member.role === 'teacher'));
+  const nicknameField = item => `<label>暱稱<input name="nickname" maxlength="32" required value="${escape(item.nickname)}"></label>`;
+  const memberRow = member => {
+    const student = member.role === 'student';
+    const detail = linked.get(member.id) || (member.id === user.uid ? '我的帳戶' : '');
+    const action = member.active ? 'remove-member' : 'restore-member';
+    return `<form class="member-form" data-uid="${escape(member.id)}">${nicknameField(member)}
+      <span class="muted">${escape(detail)}${!student && !member.active ? ' 已停用' : ''}</span>
+      ${button('儲存暱稱','button secondary')}
+      ${student ? `<button type="button" class="text-button" data-action="${action}" data-id="${escape(member.id)}">${member.active ? '移除隊員' : '重新啟用'}</button>` : ''}
+    </form>`;
+  };
+  const pendingRow = item => `<form class="member-form" data-invite="${escape(item.id)}">${nicknameField(item)}
+    <span class="muted">${escape(item.id)}</span>${button('儲存暱稱','button secondary')}
+    <button type="button" class="text-button" data-action="remove-invite" data-id="${escape(item.id)}">取消加入</button></form>`;
   const preview = rosterPreview ? '<div class="stack"><h3>匯入預覽</h3>' +
     rosterPreview.errors.map(error => '<p>' + escape(error) + '</p>').join('') +
     rosterPreview.rows.map(item => '<p>' + escape(item.nickname) + ' · ' + escape(item.email) + ' · ' + (registered.has(item.email) ? '已有名單紀錄' : '待加入') + '</p>').join('') +
@@ -310,8 +323,9 @@ async function adminMembers() {
   return title('隊員管理','用學校電郵加入隊員。學生以名單上的電郵首次加入後即可使用。') +
     '<section class="panel admin-card"><details><summary><strong>＋加入隊員</strong></summary><form id="invite-one" class="member-form"><label>學校電郵<input name="email" type="email" maxlength="254" required></label><label>暱稱<input name="nickname" maxlength="32" required></label>' + button('加入隊員') + '</form></details></section>' +
     '<section class="panel admin-card"><details ' + (rosterPreview ? 'open' : '') + '><summary><strong>批量加入</strong></summary><form id="invite-batch" class="stack"><label>從 Excel 貼上學校電郵和暱稱兩欄<textarea name="rows" rows="6" maxlength="40000" required>' + escape(rosterPreview?.raw) + '</textarea></label>' + button('預覽名單') + '</form>' + preview + '</details></section>' +
-    '<section class="panel admin-card"><h2>等待學生啟用 · ' + pending.length + '</h2>' + (pending.map(item => '<div class="row"><span>' + escape(item.nickname) + ' · ' + escape(item.id) + '</span><button class="text-button" data-action="remove-invite" data-id="' + escape(item.id) + '">取消加入</button></div>').join('') || '<p class="muted">暫無紀錄。</p>') + '</section>' +
-    '<section class="panel admin-card"><h2>在籍隊員</h2>' + (members.filter(item => item.active).map(memberRow).join('') || '<p class="muted">暫無在籍隊員。</p>') + '</section>' +
+    '<section class="panel admin-card"><h2>等待學生啟用 · ' + pending.length + '</h2>' + (pending.map(pendingRow).join('') || '<p class="muted">暫無紀錄。</p>') + '</section>' +
+    '<section class="panel admin-card"><h2>老師</h2>' + teachers.map(memberRow).join('') + '</section>' +
+    '<section class="panel admin-card"><h2>在籍學生</h2>'  + (members.filter(item => item.active).map(memberRow).join('') || '<p class="muted">暫無在籍隊員。</p>') + '</section>' +
     '<section class="panel admin-card"><details><summary>已停用或移除的隊員</summary>' + members.filter(item => !item.active).map(memberRow).join('') + '</details></section>' +
     '<section class="panel admin-card"><details><summary>進階：連結已建立的 Firebase 帳戶</summary><form id="member-add" class="member-form"><label>Firebase UID<input name="uid" maxlength="128" required></label><label>暱稱<input name="nickname" maxlength="32" required></label>' + button('連結帳戶') + '</form></details></section>';
 }
@@ -640,12 +654,22 @@ document.addEventListener('submit',(event) => {
       const context = form.dataset.plan ? {planId:form.dataset.plan,dayIndex:Number(form.dataset.day)} : undefined;
       await api.post(get('body'),form.dataset.parent || undefined,context);
       confirmation = '已發佈。';
-    } else if (form.id === 'member-add' || form.dataset.uid) {
-      const uid = form.dataset.uid ?? get('uid');
+    } else if (form.id === 'member-add' || form.dataset.uid || form.dataset.invite) {
+      if (!profile?.active || profile.role !== 'teacher') return;
       const nickname = get('nickname');
-      if (!uid || uid.includes('/') || ['.','..','__proto__','constructor','prototype'].includes(uid) || !nickname) throw Error('請輸入有效的 UID 與暱稱。');
-      const isNew = form.id === 'member-add';
-      await api.saveMember(uid,{nickname,active:isNew || get('active') === 'yes'},isNew);
+      if (!nickname || Array.from(nickname).length > 32) throw Error('請輸入 1 至 32 個字嘅暱稱。');
+      if (form.dataset.invite) {
+        await api.renameInvite(form.dataset.invite,nickname);
+      } else if (form.dataset.uid) {
+        const uid = form.dataset.uid;
+        await api.profile(uid,{nickname});
+        if (user?.uid === uid) profile = {...profile,nickname};
+      } else {
+        const uid = get('uid');
+        if (!uid || uid.includes('/') || ['.','..','__proto__','constructor','prototype'].includes(uid)) throw Error('請輸入有效的 UID。');
+        await api.saveMember(uid,{nickname,active:true},true);
+      }
+      confirmation = form.id === 'member-add' ? '已連結帳戶。' : '已更新暱稱。';
     } else if (form.id === 'plan-form') {
       const old = latestPlans.find((plan) => plan.id === form.dataset.id);
       const now = api.now();
@@ -676,7 +700,7 @@ async function boot() {
   const response = await fetch('./assets/bible/books.json');
   if (!response.ok) throw Error('無法載入書卷資料。');
   books = await response.json();
-  api = firebaseConfig ? await (await import('./firebase.js?v=20261116-growth')).makeFirebase() : makeDemo();
+  api = firebaseConfig ? await (await import('./firebase.js?v=20261202-nicknames')).makeFirebase() : makeDemo();
   api.observe(async (identity) => {
     const version = ++authEpoch;
     ++epoch;

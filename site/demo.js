@@ -89,6 +89,13 @@ export function makeDemo() {
       });
       return added;
     },
+    renameInvite(email,nickname) {
+      change(state => {
+        const invite = state.invites?.[email];
+        if (!invite || invite.uid) throw Error('名單已變更，請重新載入隊員管理。');
+        invite.nickname = nickname;
+      });
+    },
     removeInvite(email) {change(state => {delete state.invites[email];});},
     removeMember(uid) {change(state => {state.members[uid].active = false;});},
     archivePlan(id,archived) {change(state => {state.plans[id].archived = archived;});},
