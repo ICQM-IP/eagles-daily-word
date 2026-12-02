@@ -56,6 +56,33 @@ test('membership gates team data and guards role, consent and activation', async
   await assertSucceeds(updateDoc(account(teacher,'new'),{active:false,nickname:'改名'}));
 });
 
+test('only active teachers rename members or unclaimed invites, without changing identity or access', async () => {
+  const invite = db => doc(db,'invites','rename@example.org');
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(account(db,'colleague'),member('同事','teacher'));
+    await setDoc(invite(db),{uid:'',nickname:'原有暱稱'});
+  });
+  for (const uid of ['teacher','colleague','peer','inactive']) {
+    await assertSucceeds(updateDoc(account(teacher,uid),{nickname:'新暱稱'}));
+    for (const db of [student,inactive,visitor]) {
+      await assertFails(updateDoc(account(db,uid),{nickname:'未授權更改'}));
+    }
+  }
+  const colleague = account(teacher,'colleague');
+  for (const fields of [{nickname:''},{nickname:'x'.repeat(33)},{nickname:'同事',active:false},
+    {nickname:'同事',role:'student'},{nickname:'同事',shareProgress:true}]) {
+    await assertFails(updateDoc(colleague,fields));
+  }
+  await assertSucceeds(updateDoc(invite(teacher),{nickname:'首次登入用名'}));
+  await assertFails(updateDoc(invite(student),{nickname:'其他'}));
+  await assertFails(updateDoc(invite(teacher),{nickname:'其他',uid:'peer'}));
+  await env.withSecurityRulesDisabled(async context => {
+    await updateDoc(invite(context.firestore()),{uid:'peer'});
+  });
+  await assertFails(updateDoc(invite(teacher),{nickname:'已啟用'}));
+});
+
 function batchCheck(db,uid,index,count,key=String(index),nestCount=count) {
   const batch = writeBatch(db);
   batch.set(check(db,uid,key),{index,at:serverTimestamp()});
