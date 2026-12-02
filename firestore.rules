@@ -12,6 +12,11 @@ service cloud.firestore {
         && d.nickname is string && d.nickname.size() >= 1 && d.nickname.size() <= 32
         && d.active is bool && d.shareProgress is bool;
     }
+    function nicknameEdit() {
+      let d = request.resource.data;
+      return teacher() && d.diff(resource.data).affectedKeys().hasOnly(['nickname'])
+        && d.nickname is string && d.nickname.size() >= 1 && d.nickname.size() <= 32;
+    }
     function matchesEmail(email) {
       return signedIn() && request.auth.token.email is string
         && request.auth.token.email.lower() == email;
@@ -31,6 +36,7 @@ service cloud.firestore {
         && email.size() <= 254 && email.matches('^[^@/]+@[^@/]+$') && email == email.lower()
         && request.resource.data.nickname is string && request.resource.data.nickname.size() >= 1
         && request.resource.data.nickname.size() <= 32 && request.resource.data.uid == '';
+      allow update: if resource.data.uid == '' && nicknameEdit();
       allow delete: if teacher() && resource.data.uid == '';
       allow update: if matchesEmail(email) && resource.data.uid == ''
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])
@@ -43,6 +49,7 @@ service cloud.firestore {
       allow list: if teacher() || (active() && resource.data.active);
       allow create: if memberShape(request.resource.data) && request.resource.data.role == 'student'
         && request.resource.data.shareProgress == false && (teacher() || (signedIn() && canClaim(uid, request.resource.data)));
+      allow update: if resource.data.role in ['teacher', 'student'] && nicknameEdit();
       allow update: if memberShape(request.resource.data) && (
         (teacher() && resource.data.role == 'student'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname', 'active']))
