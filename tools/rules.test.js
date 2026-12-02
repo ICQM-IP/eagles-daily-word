@@ -153,14 +153,15 @@ test('chapter comments publish immediately; only teachers remove and restore', a
   await assertSucceeds(setDoc(post(teacher,'teacher-post'),chapter('teacher')));
 });
 
-test('teachers can schedule plans but cannot rewrite historical dates or chapters', async () => {
+test('teachers can backdate plans and preserve chapters of started plans', async () => {
   const future = {...schedule,start:schedule.start+5*DAY};
   await assertSucceeds(setDoc(plan(teacher,'backdated'),schedule));
   await assertFails(setDoc(plan(student,'backdated-student'),schedule));
   await assertFails(setDoc(plan(student,'fake'),future));
   await assertSucceeds(setDoc(plan(teacher,'new'),future));
   await assertSucceeds(updateDoc(plan(teacher,'new'),{days:['MAT 1']}));
-  await assertFails(updateDoc(plan(teacher,'new'),{start:schedule.start}));
+  await assertSucceeds(updateDoc(plan(teacher,'new'),{start:schedule.start}));
+  await assertFails(updateDoc(plan(teacher,'new'),{days:['MAT 2']}));
   await assertFails(updateDoc(plan(teacher),{days:['LUK 5']}));
   await assertFails(updateDoc(plan(teacher),{start:future.start}));
   await assertSucceeds(updateDoc(plan(teacher),{title:'更正名稱'}));
