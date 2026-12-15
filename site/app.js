@@ -1,8 +1,11 @@
+import {start,enhance,mission,finale,editor,planExtras,remind} from './journey.js';
+import {demoStore} from './store.js';
+start();
 import {firebaseConfig} from './config.js';
 import {dateKey, midnight, endDate, dayDate, readable, todayIndex, stages,
   stageIndex, currentPlan, parseDays, sequence} from './model.js';
 import {drawBirds} from './birds.js';
-import {makeDemo} from './demo.js?v=20261202-nicknames';
+import {makeDemo} from './demo.js?v=20261215';
 
 const header = document.querySelector('#header');
 const main = document.querySelector('#main');
@@ -15,7 +18,7 @@ const stamp = (ms) => ms ? fullDate.format(ms) : '—';
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
 const glyphs = {home:'⌂', read:'▤', nest:'♧', wall:'☷', account:'○', admin:'⚙'};
-const navigation = [['home','首頁'],['read','讀經'],['nest','Eagles Nest'],['wall','分享牆'],['account','我的帳戶']];
+const navigation = [['home','首頁'],['read','讀經'],['nest','Eagles Nest'],['wall','分享牆'],['account','我的旅程']];
 const adminNav = [['admin','概覽'],['admin-members','隊員'],['admin-moderation','留言管理'],['admin-plans','計劃']];
 const labels = {pending:'待審核',approved:'已公開',rejected:'未通過',hidden:'已刪除'};
 const statusBadge = (status) => '<span class="badge">' + labels[status] + '</span>';
@@ -47,7 +50,7 @@ const planLabel = (plan) => `${zhDate.format(plan.start)} — ${zhDate.format(en
 const sortedMembers = (members) => members.sort((a,b) => names.compare(a.nickname,b.nickname) || a.id.localeCompare(b.id));
 function chapterName(ref) {
   const [book, chapter] = ref.split(' ');
-  return (books[book]?.[0] ?? book) + ' ' + chapter + ' 章';
+  return (books[book]?.[0] ?? book) + ' ' + chapter + (chapter.includes(':')?'':' 章');
 }
 function notify(message, error = false) {
   notice.textContent = message;
@@ -77,7 +80,7 @@ function loginView() {
   ${button('登入')}<button type="submit" class="button secondary" name="register" value="yes">首次加入</button><button type="button" class="text-button" data-action="reset">忘記密碼</button></form></section>`;
 }
 function privacyView() {
-  return title('私隱與經文來源') + `<section class="panel prose"><h2>隊內可見資料</h2>
+  return '<section class="panel"><h2>我的旅程與代禱</h2><p>私人手帳只供本人透過網站查看。資料庫管理員有管理權限。提交審核嘅代禱可由老師閱讀，批准後會向全隊公開。隊內反應會記錄帳戶識別碼。請勿填寫敏感資料。</p></section>' + title('私隱與經文來源') + `<section class="panel prose"><h2>隊內可見資料</h2>
   <p>Eagles Nest 會向已啟用的隊員顯示所有在籍學生的暱稱、已讀章數及成長階段。個人報到明細只供本人及老師查看。</p>
   <p>老師可查看個別報到日期、暱稱、帳戶狀態及待審核內容。分享和回覆會即時向已登入隊員公開，老師可刪除不合適的留言。請在分享中避免提供真名、聯絡方法或其他人的私事。需要更正暱稱或處理個人資料時，請聯絡帶隊老師。</p>
   <h2>聖經譯本</h2><p>本網站所載經文由 eBible.org 的 VPL 文本匯入，並依章節顯示。兩個所採用的數碼文本均由來源標示為公有領域。個別節號或會因譯本的底本而跳號。</p>
@@ -101,15 +104,15 @@ function home(plan, checks, now) {
   const index = todayIndex(plan,now);
   const started = now >= plan.start;
   const finished = now >= endDate(plan) + 86400000;
-  const latest = started ? `<button class="button gold" data-action="chapter" data-id="${index}">${finished ? '閱讀最後一章' : '開始閱讀'} <span aria-hidden="true">→</span></button>` : '<span class="opens">於 ' + zhDate.format(plan.start) + ' 開始</span>';
+  const latest = started ? `<button class="button gold" data-action="chapter" data-id="${index}">${finished ? '閱讀最後一章' : dateKey(now)!==dateKey(dayDate(plan,index))?'休息日 · 重溫':done.has(index)?'今日已完成 ✓ 重溫':'開始閱讀'} <span aria-hidden="true">→</span></button>` : '<span class="opens">於 ' + zhDate.format(plan.start) + ' 開始</span>';
   const catchUp = profile.role === 'teacher' ? -1 : plan.days.findIndex((_, day) =>
     readable(plan,day,now) && dateKey(dayDate(plan,day)) !== dateKey(now) && !done.has(day));
   const milestone = stage === 6 ? '展翅時刻' : '我的成長旅程';
   const [, month, day] = dateKey(dayDate(plan,index)).split('-');
   const dayLabel = finished ? '第 ' + (index+1) + ' 日 · 計劃已結束'
     : started ? (plan.mode === 'countdown' ? '倒數' : '') + '第 ' + (index+1) + ' 日' : '計劃開始日';
-  return `<section class="hero"><div class="hero-content">
-  <p class="hero-kicker">${finished ? "讀經回顧" : started ? "今日讀經" : "下一個讀經計劃"}</p>
+  return finale(plan,checks,latestPlans)+`<section class="hero"><div class="hero-content">
+  <p class="hero-kicker">${finished ? "讀經回顧" : started ? (dateKey(now)===dateKey(dayDate(plan,index))?"今日讀經":"休息日 · 上一課") : "下一個讀經計劃"}</p>
   <div class="hero-date"><time datetime="${dateKey(dayDate(plan,index))}">${month} · ${day}</time><span>${dayLabel}</span></div>
   <h1>${escape(plan.title)}</h1><p class="hero-subtitle">${escape(plan.subtitle)}</p>
   <div class="hero-action">${started ? '<p class="hero-chapter">' + escape(chapterName(plan.days[index])) + '</p>' : ''}${latest}</div>
@@ -135,13 +138,15 @@ async function reading(plan, checks, now) {
   if (!readable(plan,index,now)) return title('讀經日曆') + `<section class="panel calendar">${schedule(plan,done,now)}<p>經文於香港時間每日午夜解鎖。</p></section>`;
   const ref = plan.days[index];
   const [book, chapter] = ref.split(' ');
+  const [num,range]=chapter.split(':'); const [lo,hi]=range?.split('-').map(Number)??[];
   const asset = lang + '/' + book;
   if (!bibleCache.has(asset)) {
     const response = await fetch('./assets/bible/' + asset + '.json');
     if (!response.ok) throw Error('載入經文失敗，請再試一次。');
     bibleCache.set(asset, await response.json());
   }
-  const verses = bibleCache.get(asset)[chapter].filter(([, wording]) => wording.trim());
+  const verses = bibleCache.get(asset)[num].filter(([v,wording])=>wording.trim()&&(!range||(+v>=lo&&+v<=(hi||lo))));
+  if(!verses.length)throw Error('此譯本未有指定經節，請聯絡老師。');
   const sameDay = dateKey(now) === dateKey(dayDate(plan,index));
   return `<section class="reader"><div class="reader-head">${link('home','← 返回讀經計劃','text-button')}<span>DAY ${String(index+1).padStart(2,'0')} / ${plan.days.length} · ${zhDate.format(dayDate(plan,index))}</span></div>
     <div class="panel paper">
@@ -165,7 +170,7 @@ async function nest(plan) {
   const sharedTotal = members.reduce((sum,member) => sum + (stats.get(member.id) ?? 0),0);
   const stageOf = (member) => stageIndex(stats.get(member.id) ?? 0,total);
   const filtered = nestStage === 'all' ? [...teachers,...members] : members.filter((member) => String(stageOf(member)) === nestStage);
-  return illustratedTitle('Eagles Nest','敬拜隊的共同閱讀旅程','nest') + `<section class="panel team"><div><p class="eyebrow">隊內共享進度</p><h2>${sharedTotal} <small>章次</small></h2><p class="muted">${members.length} 位在籍隊員</p></div>${meter(sharedTotal,Math.max(1,members.length*total))}</section>
+  return illustratedTitle('Eagles Nest','敬拜隊的共同閱讀旅程','nest') + mission(plan,sharedTotal,members.length) + `<section class="panel team"><div><p class="eyebrow">隊內共享進度</p><h2>${sharedTotal} <small>章次</small></h2><p class="muted">${members.length} 位在籍隊員</p></div>${meter(sharedTotal,Math.max(1,members.length*total))}</section>
   <div class="section-head nest-head"><h2>老師與隊員 <small>${teachers.length + members.length}</small></h2><label>成長階段 <select id="nest-filter"><option value="all">全部</option>${stages.map(([label],i) => `<option value="${i}" ${String(i)===nestStage ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div>
   <div class="nest-grid">${filtered.map((member) => {
     const count = stats.get(member.id) ?? 0;
@@ -222,7 +227,7 @@ async function wall(plan, index) {
     const replies = repliesByPost.get(post.id);
     const expanded = plan && post.id === openThread;
     if (plan && !expanded) return `<button class="text-button" data-action="thread" data-id="${escape(post.id)}" aria-expanded="false">查看與回覆 ↗</button>`;
-    const renderReplies = items => items.map(reply => '<div class="reply">' + note(reply,members) + deleteButton(reply,post.id) + '</div>').join('');
+    const renderReplies = items => items.map(reply => '<div class="reply" data-time="'+Number(reply.createdAt)+'" data-by="'+escape(reply.uid)+'">' + note(reply,members) + deleteButton(reply,post.id) + '</div>').join('');
     const toggle = expanded ? `<button class="text-button" data-action="thread" data-id="${escape(post.id)}" aria-expanded="true">收起回覆</button>` : '';
     if (!replies) return toggle + '<p class="muted">暫時未能載入回覆，請重新整理頁面。</p>';
     const older = !plan && replies.length > 5 ? replies.slice(0,-5) : [];
@@ -232,7 +237,7 @@ async function wall(plan, index) {
   };
   const heading = plan ? '<h2>本章留言</h2><p class="muted">Day ' + (index+1) + ' · ' + escape(chapterName(plan.days[index])) + '</p>' : illustratedTitle('Eagles 分享牆','每日經文下面可發表留言，這裡集中顯示所有分享。','letter');
   return '<section class="chapter-discussion" aria-label="留言版">' + heading + '<div class="wall' + (plan ? '' : ' sharing-wall') + '"><section class="panel">' + (plan ? writer('',plan,index) : link('read','前往每日經文留言')) + '</section>' +
-    posts.sort((a,b) => b.createdAt-a.createdAt).map(post => '<article class="panel post">' + note(post,members,false,plan ? '' : postReadingLabel(post,plansById,now)) + deleteButton(post) +
+    posts.sort((a,b) => b.createdAt-a.createdAt).map(post => '<article class="panel post" data-post="'+escape(post.id)+'" data-author="'+escape(post.uid)+'" data-ref="'+escape((plan||plansById.get(post.planId))?.days[post.dayIndex])+'">' + note(post,members,false,plan ? '' : postReadingLabel(post,plansById,now)) + deleteButton(post) +
       discussion(post) + '</article>').join('') +
     (posts.length ? '' : '<p class="muted">暫時未有分享，歡迎留下你的讀經感想。</p>') + '</div></section>';
 }
@@ -368,7 +373,7 @@ function planManager(plans,now,archived) {
   <button type="button" class="button secondary" data-action="sequence">產生逐章清單</button>
   <label>自訂或調整章節（每行一章）<textarea name="chapters" rows="6" placeholder="LUK 1&#10;LUK 2" required>${escape(plan?.days.join('\n'))}</textarea></label></fieldset>
   <p class="muted"><small>${locked ? '可調整開始日期至今日或之前。章節次序會保留，以對應既有報到。' : '每天安排一章，最後一日之後仍可補讀。'}</small></p>
-  ${button(plan ? '儲存變更' : '排程計劃')}</form></section></div>`;
+  ${editor(plan,locked)}${button(plan ? '儲存變更' : '排程計劃')}</form></section></div>`;
 }
 let latestPlans = [];
 async function render({focus=false} = {}) {
@@ -416,6 +421,13 @@ async function render({focus=false} = {}) {
     if (version !== epoch) return;
     main.innerHTML = picker + html;
     drawBirds(main);
+    const chosen=activePlan();
+    void enhance({api,books,uid:profile?.active?user?.uid:null,current,teacher,plan:chosen,now:api.now(),lang,
+      index:current==='read'?selectedChapter:chosen?todayIndex(chosen,api.now()):0,
+      store:user?(api.demo?demoStore(user.uid,api.now):api.journey(user.uid,teacher)):null,
+      refresh:()=>version===epoch&&render(),notify:(...args)=>version===epoch&&notify(...args)
+    }).catch(err=>{if(version===epoch)notify('部分延伸功能暫時無法載入。'+errorMessage(err),true)});
+
     if (focus) {
       heading().setAttribute('tabindex','-1');
       heading().focus({preventScroll:true});
@@ -678,6 +690,16 @@ document.addEventListener('submit',(event) => {
       if (!Number.isFinite(start) || (locked && start > now) || !get('title')) throw Error('請填寫計劃名稱及有效開始日期。已開始的計劃可選今日或之前的日期。');
       const plan = {id:old?.id ?? crypto.randomUUID(),title:get('title'),subtitle:get('subtitle'),mode:get('mode'),start,
         days:locked ? old.days : parseDays(get('chapters'),books)};
+      planExtras(form,plan,locked?old:null);
+      for(const ref of plan.days.filter(r=>r.includes(':'))){
+        const [code,part]=ref.split(' '),[chapter,span]=part.split(':'),[lo,hi]=span.split('-').map(Number);
+        for(const language of ['zh','en']){
+          const key=language+'/'+code;
+          if(!bibleCache.has(key))bibleCache.set(key,await (await fetch('./assets/bible/'+key+'.json')).json());
+          const verses=bibleCache.get(key)[chapter];
+          if(!verses.some(([n,v])=>+n>=lo&&+n<=(hi||lo)&&v.trim())||(hi||lo)>Math.max(...verses.map(([n])=>+n)))throw Error('請核對兩個譯本嘅經節範圍 '+ref);
+        }
+      }
       await api.savePlan(plan);
       editPlan = plan.id;
       confirmation = old ? '計劃已更新。' : '讀經計劃已排程。';
@@ -701,6 +723,7 @@ async function boot() {
   if (!response.ok) throw Error('無法載入書卷資料。');
   books = await response.json();
   api = firebaseConfig ? await (await import('./firebase.js?v=20261202-nicknames')).makeFirebase() : makeDemo();
+  setInterval(()=>remind(profile?.active&&user?.uid,notify),30000);
   api.observe(async (identity) => {
     const version = ++authEpoch;
     ++epoch;

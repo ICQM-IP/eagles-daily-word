@@ -302,3 +302,51 @@ footer span{letter-spacing:.12em;font-weight:700}
 .post-day{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .post-reading{border:1px solid #d7bd91;min-height:32px;text-align:left}
 .post-reading:hover{text-decoration:underline}
+
+/* Journey */
+.extra,.flight{margin:1rem 0;overflow-wrap:anywhere}
+.extra h2,.extra h3{margin:0 0 .65rem}
+.extra label,dialog label{display:grid;gap:.45rem;margin:.6rem 0}
+.extra input,.extra select,.extra textarea,dialog textarea{max-width:100%;min-width:0;width:100%}
+.extra input[type=checkbox]{width:auto}
+.extra summary{cursor:pointer;padding:.7rem 0;font-weight:700}
+.extra details+details,.extra article{border-top:1px solid var(--line);padding:.65rem 0}
+.chip{border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);font:inherit;font-size:.88rem;padding:.65rem .9rem;cursor:pointer;margin:.2rem;min-height:42px}
+.chip:hover,.chip:focus-visible{background:#ffe4a7;color:#152b39}
+.row,.shelf,.months,.reactions,.figures,.flight,.award{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.row>*{min-width:0;max-width:100%}
+.figures{justify-content:space-around;text-align:center}
+.figures strong{display:block;font:3rem var(--serif);color:var(--gold)}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px;margin:1rem 0}
+.heat span{aspect-ratio:1;min-height:7px;border-radius:2px;background:var(--line)}
+.heat .level1,.v0{background:#c3e6cf;color:#134536}
+.heat .level2{background:#63b797}.heat .level3{background:#1c725c}
+.v1{background:#ffe2a4;color:#453110}.v2{color:var(--muted)}
+.gridscroll{max-height:60vh;overflow:auto}
+.gridscroll td{white-space:nowrap;padding:.55rem;border:1px solid var(--line)}
+.gridscroll tr:first-child td,.gridscroll td:first-child{position:sticky;background:var(--card);z-index:1}
+.gridscroll tr:first-child td{top:0}.gridscroll td:first-child{left:0}.gridscroll tr:first-child td:first-child{z-index:2}
+.pet{display:inline-block;width:min(220px,100%);position:relative;text-align:center}
+.pet img{width:100%;display:block}.pet i{position:absolute;right:17%;bottom:8%;font-size:2rem;font-style:normal}
+.tint1 img{filter:hue-rotate(120deg)}.tint2 img{filter:hue-rotate(230deg)}.tint3 img{filter:hue-rotate(315deg)}
+.flight,.award{border-radius:18px;color:#fff7da;background:radial-gradient(ellipse at left,#286254,#102d3a);padding:1.5rem;border:2px solid #d4ae65}
+.flight>div{flex:1 1 260px}.flight h2,.flight a{color:#ffda90}
+.flight small{letter-spacing:.2em}
+.cover3{background:linear-gradient(130deg,#743b47,#b0533e)}
+.christmas{box-shadow:inset 0 0 0 3px #d6ae67;background-image:radial-gradient(#fff4ba30 1px,transparent 2px),linear-gradient(125deg,#102b3b,#175047);background-size:28px 28px,cover}
+.verses p{cursor:pointer;border-radius:6px;padding:.25em}
+.verses p:hover{outline:1px dashed var(--gold)}
+.verses [data-color="0"]{background:#f9e6a7}.verses [data-color="1"]{background:#cef2d7}.verses [data-color="2"]{background:#cbe5f9}.verses [data-color="3"]{background:#ffdce3}.verses [data-color="4"]{background:#eddafa}
+.verses [data-color]:not([data-color=""]){color:#142838}
+.parallel{display:block;border-left:2px solid var(--gold);padding-left:.65em;font-size:.95em}
+@media(min-width:780px){.verses p:has(.parallel){display:grid;grid-template-columns:auto 1fr 1fr;gap:.6em}}
+dialog{width:min(500px,94vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px}
+dialog::backdrop{background:#172638aa}
+.night{color-scheme:dark;--ink:#eee8d9;--card:#1d3040;--paper:#101c29;--line:#415565;--muted:#b5c6d4;--gold:#efc981}
+.night header,.night input,.night textarea,.night select,.night .reader-tools,.night .reading-actions,.night .day:not(.done),.night .segments{background:var(--card);color:var(--ink)}
+.night nav a[aria-current],.night .badge,.night .button.secondary,.night .day.done,.night .segments button[aria-pressed=true]{color:#152b39;background:#ecd8ae}
+.night .paper,.night .verses,.night .brand,.night .text-button{color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-width:600px){.heat{gap:1px}.flight{justify-content:center}.chip{font-size:.81rem}.figures>div{width:42%}.extra{padding:1rem}.gridscroll table{min-width:100%}}
+
+.monthgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.monthgrid span{padding:.5rem .1rem;border-radius:6px;font-size:.82rem}.extra textarea{min-height:6rem}
