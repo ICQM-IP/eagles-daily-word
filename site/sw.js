@@ -5,10 +5,11 @@ self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith(new URL('assets/',self.registration.scope).pathname)||!(/\.(gif|png|woff2)$/.test(u.pathname)))return;
   event.respondWith((async()=>{
     const cache=await caches.open(cacheName);
-    const hit=await cache.match(event.request);
+    const key=/\/growth-4\.(gif|png)$/.test(u.pathname)?u.href.split('?')[0]+'?art=two-feet-v1':event.request;
+    const hit=await cache.match(key);
     if(hit)return hit;
     const response=await fetch(event.request);
-    if(response.ok)await cache.put(event.request,response.clone());
+    if(response.ok)await cache.put(key,response.clone());
     return response;
   })());
 });
