@@ -2,7 +2,7 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-
 import {getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence,
   browserSessionPersistence, sendPasswordResetEmail, connectAuthEmulator, createUserWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js';
 import {getFirestore, doc, collection, collectionGroup, query, where, getDoc, getDocs, setDoc,
-  addDoc, updateDoc, deleteField, runTransaction, serverTimestamp, connectFirestoreEmulator} from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js';
+  deleteDoc, addDoc, updateDoc, deleteField, runTransaction, serverTimestamp, connectFirestoreEmulator} from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js';
 import {firebaseConfig, emulators} from './config.js';
 
 export async function makeFirebase() {
@@ -52,6 +52,33 @@ export async function makeFirebase() {
     });
   }
   return {
+    journey(uid,teacher) {
+      const entry=id=>ref('journals',uid,'entries',id);
+      return {
+        mine:()=>all(group('journals',uid,'entries')),
+        save:(id,v)=>setDoc(entry(id),{...v,at:serverTimestamp()}),
+        drop:id=>deleteDoc(entry(id)),
+        votes:()=>all(group('encouragement')),
+        vote(target,type){
+          const dest=ref('encouragement',target+'_'+uid);
+          return runTransaction(db,async tx=>{
+            const previous=(await tx.get(dest)).data();
+            if(previous?.type===type) tx.delete(dest);
+            else tx.set(dest,{uid,target,type});
+          });
+        },
+        pins:()=>all(group('highlights')),
+        pin:(id,v)=>setDoc(ref('highlights',id),{...v,at:serverTimestamp()}),
+        prayers:()=>teacher?all(group('garden')):visibleGarden(),
+        addPrayer:(body,pin)=>addDoc(group('garden'),{uid,body,pin,at:serverTimestamp(),answered:false,status:pin?'approved':'pending'}),
+        changePrayer:(id,v)=>updateDoc(ref('garden',id),v)
+      };
+      async function visibleGarden(){
+        const target=group('garden');
+        const both=await Promise.all([all(query(target,where('uid','==',uid))),all(query(target,where('status','==','approved')))]);
+        return [...new Map(both.flat().map(v=>[v.id,v])).values()];
+      }
+    },
     now:Date.now,
     observe:(callback) => onAuthStateChanged(auth, callback),
     login:(email, password) => signInWithEmailAndPassword(auth, email, password),

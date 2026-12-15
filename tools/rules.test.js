@@ -206,3 +206,24 @@ test('only teachers can remove a plan and restore its existing records', async (
   await assertSucceeds(updateDoc(plan(teacher),{archived:deleteField()}));
   await assertSucceeds(batchCheck(peer,'peer',0,1));
 });
+
+test('private journal and prayer approval boundaries',async()=>{
+  const journal=db=>doc(db,'journals/student/entries/day_one');
+  await assertSucceeds(setDoc(journal(student),{note:'reflection',ref:'LUK 1',at:serverTimestamp()}));
+  for(const other of [teacher,peer,outside,inactive,visitor])await assertFails(getDoc(journal(other)));
+  const item=db=>doc(db,'garden/testPrayer');
+  const prayer={uid:'student',pin:false,body:'Thank you',status:'pending',at:serverTimestamp(),answered:false};
+  await assertFails(setDoc(item(student),{...prayer,status:'approved'}));
+  await assertSucceeds(setDoc(item(student),prayer));
+  await assertFails(getDoc(item(peer)));
+  await assertFails(updateDoc(item(student),{status:'approved'}));
+  await assertSucceeds(updateDoc(item(teacher),{status:'approved'}));
+  await assertSucceeds(getDoc(item(peer)));
+  await assertFails(updateDoc(item(peer),{answered:true}));
+  await assertSucceeds(updateDoc(item(student),{answered:true}));
+  await assertFails(setDoc(doc(peer,'encouragement/stest_student'),{uid:'student',target:'stest',type:1}));
+  await assertSucceeds(setDoc(doc(student,'encouragement/stest_student'),{uid:'student',target:'stest',type:1}));
+  await assertFails(setDoc(doc(student,'highlights/test'),{pin:true,feature:true,at:serverTimestamp()}));
+  await assertSucceeds(setDoc(plan(teacher,'custom'),{...schedule,offsets:[0,4,5],guide:{rows:[]}}));
+  await assertFails(setDoc(post(student,'futureCustom'),{uid:'student',planId:'custom',dayIndex:1,body:'later',status:'approved',createdAt:serverTimestamp()}));
+});

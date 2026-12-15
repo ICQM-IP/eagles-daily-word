@@ -48,3 +48,23 @@ test('both editions contain text in all chapters of the 66-book catalog', () => 
   assert.equal(load('zh/LUK')[24].at(-1)[0],'53');
   assert.equal(load('en/LUK')[24].at(-1)[0],'53');
 });
+
+import {offsets, dashboardRows, csv, finale} from '../site/journey.js';
+test('weekdays, holidays, ranged readings and unchanged check indices',()=>{
+  const start=midnight('2027-01-01');
+  assert.deepEqual(offsets(start,3,true,['2027-01-04']),[0,4,5]);
+  assert.throws(()=>offsets(start,2,true,['2027-01-01']));
+  assert.deepEqual(parseDays('JHN 3:16–21',{JHN:['John',21]}),['JHN 3:16-21']);
+  assert.throws(()=>parseDays('JHN 3:16-9',{JHN:['John',21]}));
+  const p={start,days:['JHN 3:16','JHN 4'],offsets:[0,4]};
+  assert.equal(readable(p,1,midnight('2027-01-04')),false);
+  const now=midnight('2027-01-05');
+  assert.equal(readable(p,1,now),true);
+  const checks=[{index:0,at:now}];
+  const row=dashboardRows(p,now,[{nickname:'A'}],[checks])[0];
+  assert.deepEqual(row.cells,['補讀','未讀']);
+  assert.equal(row.flags[1],true);
+  assert.equal(finale(p,checks,[]),'');
+  assert.match(finale(p,[...checks,{index:1,at:now}],[]),/展翅紀念章/);
+  assert.ok(csv([['=1+2']]).includes("'=1+2"));
+});
