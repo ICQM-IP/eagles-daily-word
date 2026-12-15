@@ -1,3 +1,4 @@
+import {camp} from './camp.js';
 import {adventure} from './adventure.js';
 import {start,enhance,mission,finale,editor,planExtras,remind} from './journey.js';
 import {demoStore} from './store.js';
@@ -18,7 +19,7 @@ const fullDate = new Intl.DateTimeFormat('zh-HK', {dateStyle:'medium',timeStyle:
 const stamp = (ms) => ms ? fullDate.format(ms) : '—';
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
-const glyphs = {home:'⌂', read:'▤', nest:'♧', wall:'☷', account:'○', admin:'⚙'};
+const glyphs = {home:'⌂', read:'▤', nest:'♧', wall:'☷', account:'○', admin:'▦','admin-members':'♧','admin-moderation':'☷','admin-plans':'▤'};
 const navigation = [['home','首頁'],['read','讀經'],['nest','Eagles Nest'],['wall','分享牆'],['account','我的旅程']];
 const adminNav = [['admin','概覽'],['admin-members','隊員'],['admin-moderation','留言管理'],['admin-plans','計劃']];
 const labels = {pending:'待審核',approved:'已公開',rejected:'未通過',hidden:'已刪除'};
@@ -33,7 +34,7 @@ const meter = (count, total, label = '閱讀進度') => `<progress value="${coun
 let api, user, profile, books;
 let lang = local.getItem('eagles-lang') === 'en' ? 'en' : 'zh';
 let font = ['small','normal','large'].includes(local.getItem('eagles-font')) ? local.getItem('eagles-font') : 'normal';
-let selectedPlan, selectedChapter, openThread, editPlan, selectedStudent;
+let selectedPlan, selectedChapter, openThread, editPlan;
 let studentView = sessionStorage.getItem('eagles-teacher-view') === 'student';
 let rosterPreview;
 let recentlyFinished = false;
@@ -64,6 +65,7 @@ function shell(current) {
   const teacher = profile?.role === 'teacher';
   const adminView = teacher && !studentView;
   const canEnter = user && profile?.active;
+  document.body.classList.toggle("basecamp",!!(canEnter && adminView && current.startsWith("admin")));
   header.innerHTML = `<div class="masthead">
     <a class="brand" href="#${adminView ? 'admin' : 'home'}"><span class="brand-mark" aria-hidden="true">✦</span><span>Eagles <strong>Daily Word</strong><small>READ TOGETHER · GROW IN FAITH</small></span></a>
     ${canEnter ? '<nav aria-label="主選單">' + navLinks(adminView ? adminNav : navigation, current) + '</nav>' : ''}
@@ -254,31 +256,6 @@ function table(headers, rows) {
   return '<div class="table-scroll"><table><thead><tr>' + headers.map((text) => '<th scope="col">' + text + '</th>').join('') +
     '</tr></thead><tbody>' + rows.map((row) => '<tr>' + row.map((cell) => '<td>' + cell + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
 }
-async function adminOverview(plan, now) {
-  const [members,stats,posts,replies] = await Promise.all([api.members(true),api.progress(plan.id,[],true),api.posts(true),api.replyQueue()]);
-  const students = sortedMembers(members.filter((member) => member.role === 'student'));
-  const count = new Map(stats.map((record) => [record.id,record.count]));
-  const active = students.filter((student) => student.active);
-  const chapters = active.reduce((sum,student) => sum + (count.get(student.id) ?? 0),0);
-  const opened = plan.days.filter((_,i) => readable(plan,i,now)).length;
-  const learner = students.find((student) => student.id === selectedStudent);
-  const checks = learner ? await api.checks(plan.id,learner.id) : [];
-  const attendance = new Map(checks.map((record) => [record.index,record.at]));
-  return title('老師管理後台',escape(plan.title) + ' · ' + planLabel(plan)) + `<div class="stats">
-  ${[[active.length,'在籍隊員'],[chapters,'在籍隊員累計章次'],[opened ? Math.round(100*chapters/Math.max(1,opened*active.length))+'%' : '—','已開放章節報到率'],[posts.filter((post) => post.status === 'pending').length+replies.length,'舊版待審內容']].map(
-    ([value,label]) => `<div class="panel stat"><strong>${value}</strong><span>${label}</span></div>`).join('')}</div>
-  ${learner ? `<section class="panel admin-card" id="student-record"><div class="section-head"><h2>${escape(learner.nickname)} · 個人報到</h2><button class="text-button" data-action="close-record">收起</button></div>
-  ${table(['日次','章節','狀態','報到時間（香港）'],plan.days.map((ref,index) => [
-    dateKey(dayDate(plan,index)),escape(chapterName(ref)),attendance.has(index)
-      ? (dateKey(attendance.get(index)) === dateKey(dayDate(plan,index)) ? '當日報到' : '補讀')
-      : readable(plan,index,now) ? '未報到' : '尚未開放',stamp(attendance.get(index)),
-  ]))}</section>` : ''}
-  <section class="panel admin-card"><div class="section-head"><h2>隊員報到紀錄</h2></div>
-  ${table(['暱稱','帳戶狀態','已讀章數','紀錄'],students.map((student) => [
-    escape(student.nickname),student.active ? '在籍' : '已停用',(count.get(student.id) ?? 0) + ' / ' + plan.days.length,
-    `<button class="text-button" data-action="record" data-id="${escape(student.id)}">查看報到 ↗</button>`,
-  ]))}</section>`;
-}
 function parseRoster(raw) {
   const rows = [];
   const errors = [];
@@ -407,7 +384,7 @@ async function render({focus=false} = {}) {
       const plan = plans.find((item) => item.id === selectedPlan) ?? currentPlan(plans,now);
       if (current === 'admin-plans') html = planManager(plans,now,allPlans.filter(plan => plan.archived));
       else if (!plan) html = title('暫無讀經計劃') + (teacher ? link('admin-plans','建立計劃') : '');
-      else if (current === 'admin') html = await adminOverview(plan,now);
+      else if (current === 'admin') html = '<div id="camp"></div>';
       else if (current === 'nest') html = await nest(plan);
       else if (current === 'home' || current === 'read') {
         const checks = teacher ? [] : await api.checks(plan.id,user.uid);
@@ -424,6 +401,9 @@ async function render({focus=false} = {}) {
     drawBirds(main);
     const chosen=activePlan();
     adventure(main.querySelector(".hero"));
+    const base=main.querySelector('#camp');
+    if(base && teacher && chosen)camp(base,{api,plan:chosen,now:api.now(),esc:escape,chapterName,stamp,sortedMembers,
+      store:api.demo?demoStore(user.uid,api.now):api.journey(user.uid,true)});
     void enhance({api,books,uid:profile?.active?user?.uid:null,current,teacher,plan:chosen,now:api.now(),lang,
       index:current==='read'?selectedChapter:chosen?todayIndex(chosen,api.now()):0,
       store:user?(api.demo?demoStore(user.uid,api.now):api.journey(user.uid,teacher)):null,
@@ -496,7 +476,7 @@ async function clickAction(control) {
       break;
     }
     case 'current-plan':
-      selectedPlan = selectedChapter = selectedStudent = undefined;
+      selectedPlan = selectedChapter = undefined;
       await render();
       break;
     case 'language': {
@@ -540,15 +520,6 @@ async function clickAction(control) {
       await api.moderate(id,status,parent || undefined);
       await render();
       notify(status === 'hidden' ? '留言已刪除，可在留言管理還原。' : '留言狀態已更新。');
-      break;
-    case 'record':
-      selectedStudent = id;
-      await render();
-      main.querySelector('#student-record')?.scrollIntoView({block:'start'});
-      break;
-    case 'close-record':
-      selectedStudent = undefined;
-      await render();
       break;
     case 'delete-plan':
     case 'restore-plan': {
@@ -634,7 +605,7 @@ document.addEventListener('change',(event) => {
   }
   if (id === 'plan-select') {
     selectedPlan = value;
-    selectedChapter = selectedStudent = undefined;
+    selectedChapter = undefined;
     void render();
   }
   if (id === 'nest-filter') {nestStage = value; void render();}
@@ -731,7 +702,7 @@ async function boot() {
     ++epoch;
     user = identity;
     profile = undefined;
-    selectedPlan = selectedChapter = openThread = editPlan = selectedStudent = undefined;
+    selectedPlan = selectedChapter = openThread = editPlan = undefined;
     latestPlans = [];
     rosterPreview = undefined;
     nestStage = 'all';
