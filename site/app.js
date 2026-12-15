@@ -1,3 +1,4 @@
+import {adventure} from './adventure.js';
 import {start,enhance,mission,finale,editor,planExtras,remind} from './journey.js';
 import {demoStore} from './store.js';
 start();
@@ -422,6 +423,7 @@ async function render({focus=false} = {}) {
     main.innerHTML = picker + html;
     drawBirds(main);
     const chosen=activePlan();
+    adventure(main.querySelector(".hero"));
     void enhance({api,books,uid:profile?.active?user?.uid:null,current,teacher,plan:chosen,now:api.now(),lang,
       index:current==='read'?selectedChapter:chosen?todayIndex(chosen,api.now()):0,
       store:user?(api.demo?demoStore(user.uid,api.now):api.journey(user.uid,teacher)):null,
@@ -525,7 +527,7 @@ async function clickAction(control) {
         notify('你已完成整個讀經計劃。展翅時刻到了！');
       } else {
         await render();
-        notify('報到已儲存。');
+        notify('報到已儲存。');notice.classList.add('stamped');
       }
       break;
     }
@@ -759,3 +761,5 @@ boot().catch((error) => {
   main.innerHTML = title('初始化失敗','請確認網絡及網站設定後重新載入。');
   main.setAttribute('aria-busy','false');
 });
+
+

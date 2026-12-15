@@ -1,0 +1,54 @@
+html:not(.night) body:has(.summit){background:linear-gradient(#d6f2ff,#f6fbed 880px)}
+body:has(.summit) .panel{border-radius:21px;box-shadow:0 5px 16px #19585010}
+#main .hero.summit{background:linear-gradient(100deg,#edfcff 10%,#e6f9ffed 42%,transparent 82%),url(alpine.svg) right 30% / 100% 190%;border:2px solid white;border-radius:24px;box-shadow:0 5px 15px #184b6321;color:#133d53;overflow:hidden}
+#main .summit::before{display:none}
+#main .summit :is(h1,.hero-chapter,.hero-date span,.hero-kicker,.hero-subtitle,.catch-up){color:#123f52}
+#main .hero.summit .hero-kicker{display:inline-block;background:#155b4e;color:white;border-radius:22px;padding:4px 14px}
+#main .summit h1{font-size:clamp(1.48rem,5vw,3.5rem)}
+#main .summit .gold{background:linear-gradient(#ffcf57,#ffae32);color:#46270b;border:2px solid #fff7da;border-radius:30px;box-shadow:0 3px #b36318;padding-inline:1.2rem}
+#main .summit .hero-art{background:none}
+#main .summit .catch-up{background:#fffbe5;padding:5px 9px;border-radius:12px}
+#main .dashboard{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+#main .calendar [hidden]{display:none}
+.trail-tools,.trail-nav{display:flex;align-items:center;gap:6px;margin:12px 0}
+.trail-tools button,.trail-nav button{background:#e4f4ed;color:#155544;font-weight:700;border:none;border-radius:25px;padding:6px 12px;min-height:44px;font-size:14px}
+.trail-tools button[aria-pressed=true]{background:#12634f;color:white}
+.trail-tools progress{flex:1;min-width:30px;width:0;accent-color:#16845f}
+.terrain{position:relative;background:#a8d777 url(alpine.svg) center/100% 100%;border-radius:18px;height:clamp(415px,70vw,550px);isolation:isolate}
+.terrain svg{width:100%;height:100%;position:absolute;inset:0}
+.terrain .trail-pin{position:absolute;transform:translate(-50%,-50%);background:#ffce56;border:3px solid white;box-shadow:0 4px #ba691d,0 6px 9px #15362940;width:46px;height:46px;border-radius:50%;padding:0;font:bold 17px system-ui;color:#4b300b;opacity:1}
+.terrain .checked{background:#14735b;box-shadow:0 4px #094839;color:white}
+.terrain .now{outline:4px solid #f8791e}
+.terrain button:disabled{background:#e3ecec;color:#465967;box-shadow:0 4px #81979e;opacity:1}
+.trail-pin span{position:absolute;font:700 12px/1.45 system-ui;top:50%;left:calc(100% + 9px);transform:translateY(-50%);white-space:nowrap;color:#123f3a;background:#fffef1ed;padding:2px 6px;border-radius:9px;max-width:89px;overflow:hidden;text-overflow:ellipsis}
+.trail-pin:nth-of-type(2) span,.trail-pin:nth-of-type(3) span,.trail-pin:nth-of-type(6) span{left:auto;right:calc(100% + 9px)}
+.trail-pin img{position:absolute;width:64px;height:53px;object-fit:cover;top:-10px;border-radius:50%;border:2px solid white;pointer-events:none;filter:drop-shadow(0 3px 3px #123b4944)}
+.trail-pin img.east{left:100%}.trail-pin img.west{right:100%}
+.trail-pin:has(.west) span{left:calc(100% + 9px);right:auto}
+.trail-pin:has(.east) span{right:calc(100% + 9px);left:auto}
+.trail-nav{justify-content:space-between}
+.trail-nav button:first-child,.trail-nav button:last-child{font-size:24px;width:44px}
+.trail-key{text-align:center;font-size:.82rem;color:var(--ink)}
+.night .terrain,.night #main .summit{filter:brightness(.82)}
+@media(max-width:800px){#main .dashboard{grid-template-columns:minmax(0,1fr)}
+#main .hero.summit{background-size:100% 100%,140% 155%;background-position:center,60% 24%}
+#main .summit .hero-sticker{transform:scale(1.13)}
+#main .calendar{padding:12px}
+.trail-pin span{max-width:21vw;font-size:11px}
+.trail-pin img{width:min(18vw,64px)}
+}
+@media(prefers-reduced-motion:no-preference){
+.trail-pin img{animation:hop .65s ease-out}
+.trail-pin img.soar{animation:flight 2.2s ease-in-out}
+@keyframes hop{50%{transform:translateY(-14px) rotate(6deg)}}
+@keyframes flight{50%{transform:translate(-65%,-44px) rotate(-12deg)}}
+}
+
+#main .dashboard .growth{grid-row:auto}
+#main .dashboard .calendar{grid-row:1;min-width:0}
+#main .dashboard .badge{white-space:nowrap}
+#main .dashboard .section-head h2{font-size:clamp(1rem,4.6vw,1.45rem)}
+@media(prefers-reduced-motion:no-preference){
+#notice.stamped::before{content:"★";display:inline-block;margin-right:.55rem;color:#ffa91e;animation:stamp .72s ease-out}
+@keyframes stamp{0%{transform:scale(0) rotate(-100deg)}55%{transform:scale(1.65) rotate(15deg)}}
+}

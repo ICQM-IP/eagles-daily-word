@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 540" preserveAspectRatio="none">
+<defs>
+<linearGradient id="s" x2="0" y2="1"><stop stop-color="#71ccff"/><stop offset=".42" stop-color="#fffbd6"/></linearGradient>
+<g id="pine"><ellipse cy="3" rx="21" ry="5" fill="#287354" opacity=".32"/><path stroke="#976138" stroke-width="6" d="M0 0V-20"/><path fill="#126451" d="M0-67L-21-9Q0-2 21-9Z"/><path fill="#22865d" d="M0-67L-17-24Q0-18 17-24Z"/><path fill="#44aa67" d="M0-67L-12-40Q0-35 12-40Z"/></g>
+<g id="cloud" fill="#fffff2"><rect width="95" height="16" rx="8"/><circle cx="28" r="15"/><circle cx="54" cy="-6" r="21"/><circle cx="75" r="11"/></g>
+<g id="bunch"><use href="#pine" transform="translate(-25 7) scale(.7)"/><use href="#pine"/><use href="#pine" transform="translate(30 15) scale(.8)"/></g>
+</defs>
+<path fill="url(#s)" d="M0 0H500V540H0Z"/>
+<circle cx="390" cy="72" r="52" fill="#fff7b5" opacity=".48"/><circle cx="390" cy="72" r="38" fill="#ffe183"/>
+<use href="#cloud" x="30" y="70"/><use href="#cloud" x="430" y="99"/>
+<path fill="#6fb3b9" d="M0 160L87 99 164 172 278 45 364 139 412 111 500 180V270H0Z"/>
+<path fill="#40869a" d="M278 45L239 186 379 159Z"/>
+<path fill="#fffdf1" d="M219 111L278 45 331 103 294 91 281 106 258 87Z"/>
+<path stroke="#724831" stroke-width="4" d="M278 46V10"/><path fill="#ff7436" d="M280 10L320 21 280 32Z"/>
+<path fill="#469d75" d="M0 131Q118 138 262 233Q405 116 500 151V540H0Z"/>
+<path fill="#91cb69" d="M0 199Q128 141 303 208T500 186V540H0Z"/>
+<path fill="#bfdf7e" d="M0 295Q170 275 300 231T500 211V540H0Z"/>
+<path fill="#96cf65" d="M0 315Q165 310 500 448V540H0Z"/>
+<path fill="#70c8d5" stroke="#e5f8c2" stroke-width="6" d="M500 370Q330 435 408 462T320 540H500"/>
+<use href="#bunch" x="43" y="212"/><use href="#bunch" x="444" y="240"/><use href="#bunch" x="95" y="351"/><use href="#bunch" x="462" y="367"/><use href="#bunch" x="32" y="518"/><use href="#bunch" x="316" y="522"/>
+<path stroke="#ffffbf" stroke-dasharray="1 10 1 29" stroke-width="5" stroke-linecap="round" d="M44 274l50-20M133 398l66 12M305 171l54 8M228 506l44-10"/>
+</svg>
