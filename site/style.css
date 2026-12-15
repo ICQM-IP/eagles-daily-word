@@ -350,3 +350,20 @@ dialog::backdrop{background:#172638aa}
 @media(max-width:600px){.heat{gap:1px}.flight{justify-content:center}.chip{font-size:.81rem}.figures>div{width:42%}.extra{padding:1rem}.gridscroll table{min-width:100%}}
 
 .monthgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.monthgrid span{padding:.5rem .1rem;border-radius:6px;font-size:.82rem}.extra textarea{min-height:6rem}
+
+.hero.christmas,.hero.cover3,.hero:is(.christmas,.cover3) h1{color:#fff8e5}
+.hero:is(.christmas,.cover3) :is(.hero-kicker,.hero-subtitle,.hero-date span,.text-button){color:#ffda9b}
+.night .hero:not(.christmas,.cover3){background:#24384c}
+.night :is(.eyebrow,.breadcrumb span,.hero-subtitle,.hero-date span,.day-state,.verses sup,.hero-kicker){color:#efc981}
+.night .button:not(.gold,.secondary),.night .brand-mark,.night .identity a{background:#ffda94;color:#172638}
+.night :is(.sharing-wall .replies,.segments button,input:not([type=checkbox]),.demo-bar,.reply,.blank,.quote){background:#263e52;color:#f3ecde}
+.night .demo-bar .text-button,.night .sharing-wall summary{color:#ffda94}
+.night .day:disabled{opacity:.63}.night .day.today{outline:2px solid #efc981}
+.night .verses [data-color]:not([data-color=""]) sup{color:#192c40}
+.day-name{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.hero h1{overflow-wrap:anywhere}
+.extra .months,.extra .monthgrid{max-width:510px}
+#history{margin-bottom:1.4rem}
+.extra .pet{max-width:185px}
+@media(max-width:650px){.row{align-items:stretch}.row label{flex:1 1 140px}.extra .row>.chip{align-self:center}.extra .monthgrid span{font-size:.72rem}}
+

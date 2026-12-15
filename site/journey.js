@@ -21,12 +21,39 @@ export function offsets(start,count,weekdays,excluded){
   if(result.length!==count||result[0]!==0)throw Error('請選擇第一個實際讀經日作開始日期。');
   return result;
 }
-function guideCard(g,i){
+const luke=[
+ '馬利亞聽到天使嘅消息，佢點樣回應神？有咩事你想交託畀神？',
+ '牧羊人聽見大喜嘅信息後做咗啲咩？今日你想同邊個分享呢份喜樂？',
+ '施洗約翰提到分享衣食，你今日可以同人分享啲咩？',
+ '耶穌受試探時點樣回應？有邊句經文可以幫你面對誘惑？',
+ '彼得整夜都捉唔到魚，點解佢願意再試一次？',
+ '為一個同你相處有困難嘅人禱告，你會點開始？',
+ '耶穌見到拿因城嘅寡婦時有咩反應？你留意到身邊邊個需要安慰？',
+ '撒種嘅比喻入面，有咩會阻住你聽神嘅話？',
+ '門徒手上只有五個餅兩條魚。你願意將自己嘅咩交畀主使用？',
+ '好撒馬利亞人停低照顧傷者。今日你可以為邊個停低腳步？',
+ '讀一次主禱文，揀一句用自己嘅說話向天父禱告。',
+ '耶穌用烏鴉同百合花提醒我哋啲咩？你今日有咩掛慮？',
+ '芥菜種最初好細。你盼望神喺你生命中培育咩改變？',
+ '如果你要請人食飯，平時較少被邀請嘅人會係邊個？',
+ '牧羊人搵返迷羊時有咩反應？呢一幕令你點樣理解天父嘅心？',
+ '喺微小嘅事上忠心，對你今日嘅學習或練習有咩意思？',
+ '十個人得到潔淨，只有一個返嚟感謝。今日你想為咩感恩？',
+ '耶穌點樣迎接小朋友？你可以點樣歡迎新隊員？',
+ '撒該遇見耶穌後做咗咩決定？有冇一件事你想作出補償？',
+ '耶穌話屬於神嘅要歸畀神。你想點樣用時間同才幹敬拜祂？',
+ '耶穌留意到寡婦嘅兩個小錢。呢件事點樣改變你對奉獻嘅睇法？',
+ '耶穌教導門徒服侍人。下次練習你可以主動做邊件小事？',
+ '十字架上嘅耶穌為人求饒恕。你想求主喺邊方面幫助你？',
+ '以馬忤斯路上，門徒幾時認出耶穌？回望呢段讀經旅程，你想帶住咩盼望出發？'
+];
+function guideCard(g,i,ref=''){
+  const prompt=/^LUK [0-9]+$/.test(ref)?luke[Number(ref.slice(4))-1]:null;
   const [question,verse,track,url]=Object.values(g?.rows?.[i]||{});
   const week=g?.rows?.slice(Math.floor(i/7)*7,i+1).reverse().find(r=>r[2]);
   const name=track||week?.[2],href=track?url:week?.[3];
   return (name?`<p class="eyebrow">WEEKLY WORSHIP</p><h3>${song(href)?`<a href="${esc(href)}" rel="noopener noreferrer" target="_blank">${esc(name)} ↗</a>`:esc(name)}</h3>`:'')+
-    (verse?`<blockquote>${esc(verse)}</blockquote>`:'')+`<p>${esc(question||'今日邊一句經文觸動你？你想點樣回應天父？')}</p>`;
+    (verse?`<blockquote>${esc(verse)}</blockquote>`:'')+`<p>${esc(question||prompt||'今日邊一句經文觸動你？你想點樣回應天父？')}</p>`;
 }
 export function editor(p,locked){
   const g=p?.guide||{};
@@ -84,7 +111,7 @@ export function planEvents(form,books){
     preview(){
       if(!form.elements.start.value)throw Error('請選擇開始日期。');
       const p=draft();
-      $('#preview').innerHTML=portrait(6)+`<h3>${esc(p.title)}</h3>`+p.days.map((ref,i)=>`<details><summary>${dateKey(dayDate(p,i))} · ${esc(ref)}</summary>${guideCard(p.guide,i)}</details>`).join('');
+      $('#preview').innerHTML=portrait(6)+`<h3>${esc(p.title)}</h3>`+p.days.map((ref,i)=>`<details><summary>${dateKey(dayDate(p,i))} · ${esc(ref)}</summary>${guideCard(p.guide,i,ref)}</details>`).join('');
     }
   };
 }
@@ -190,7 +217,7 @@ async function journey(c,root,actions){
     const getPet=()=>({name:$('#petName',root).value.trim().slice(0,24),tint:+$('#tint',root).value,gear:+$('#gear',root).value});
     const preview=()=>$('#portrait',root).innerHTML=portrait(stageIndex(count,24),getPet());
     $('#gear',root).onchange=$('#tint',root).onchange=preview;preview();
-    actions.pet=async()=>{await c.store.save('pet',getPet());c.notify('已儲存造型。')};
+    actions.pet=async()=>{await c.store.save('pet',getPet());await c.refresh()};
     actions.forget=async id=>{if(confirm('刪除呢一項私人紀錄？')){await c.store.drop(id);await c.refresh()}};
   }catch{priv.textContent='私人手帳暫時未能連線，讀經紀錄仍可查閱。'}
 }
@@ -222,7 +249,7 @@ async function reader(c,root,actions){
   };
   const panel=document.createElement('div');
   $('.reading-actions',root).before(panel);
-  panel.innerHTML=box('Daily Reflection · 今日反思',guideCard(p.guide,i)+
+  panel.innerHTML=box('Daily Reflection · 今日反思',guideCard(p.guide,i,ref)+
     '<label>私人感想或禱告（選填）<textarea id="thought" maxlength="1500"></textarea></label>'+b('thought','儲存私人反思')+b('shareThought','複製到隊內分享草稿'));
   const draft=v=>{
     const t=$('#post-form textarea',root);
@@ -266,6 +293,7 @@ async function reader(c,root,actions){
 async function garden(c,root,actions){
   const {store,teacher,uid}=c;
   const [items,votes]=await Promise.all([store.prayers(),store.votes()]);
+  if(!root?.isConnected)return;
   root.innerHTML=box('Prayer Garden · 禱告花園',`<p>只寫自己嘅需要，避免留下真名、聯絡資料或其他人嘅私事。私人禱告只有你可見。提交審核後老師可閱讀，批准後全隊可見。</p>
     <textarea id="prayer" maxlength="600" placeholder="代禱事項或感恩見證"></textarea>
     ${b('privatePrayer','只存私人手帳')+b('submitPrayer','交老師審核')+(teacher?b('teamPrayer','發佈全隊置頂代禱'):'')}
@@ -359,7 +387,7 @@ export async function enhance(c){
     hero.classList.add('cover'+(plan.guide?.cover||0));
     if(plan.guide?.cover===1)$('.hero-art',hero).innerHTML=portrait(6);
     if(plan.guide?.cover===2||(!plan.guide?.cover&&dateKey(now).slice(5,7)==='12'))hero.classList.add('christmas');
-    if(readable(plan,index,now))hero.insertAdjacentHTML('afterend',box('今日默想',guideCard(plan.guide,index)+b('night','切換深淺色')));
+    if(readable(plan,index,now))hero.insertAdjacentHTML('afterend',box('今日默想',guideCard(plan.guide,index,plan.days[index])+b('night','切換深淺色')));
   }
   if(current==='admin'&&plan){
     $('.stats')?.insertAdjacentHTML('afterend',box('隊員讀經紀錄',b('load','載入全隊日曆及匯出')+'<div id="report"></div>'));
@@ -370,6 +398,10 @@ export async function enhance(c){
     await reader(c,main,actions);
   }
   if(current==='wall'&&$('.sharing-wall'))await community(c,main,actions);
+  if(current==='admin-moderation'&&teacher){
+    $('.wall',main)?.before(root);
+    await garden(c,root,actions);
+  }
   if(current==='account'){
     const key='reminder:'+uid;
     root.innerHTML=box('閱讀設定',b('night','切換深淺色')+b('install','加至主畫面')+
@@ -386,7 +418,10 @@ export async function enhance(c){
       a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Eagles//Daily Word//EN','BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@eagles','DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(start),'DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:Eagles 每日讀經','URL:'+location.origin+location.pathname+'#read','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:每日讀經','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'));
       a.download='Eagles.ics';a.click();
     };
-    await journey(c,$('#history'),actions);
+    const history=$('#history',root);
+    const settings=$('.settings',main);
+    if(settings)settings.before(history);
+    await journey(c,history,actions);
   }
 }
 export function remind(uid,notify){
