@@ -56,13 +56,65 @@ service cloud.firestore {
       );
     }
     function planPath(plan) { return /databases/$(database)/documents/plans/$(plan); }
+    function scheduled(p,i) {
+      return p.start + ('offsets' in p ? p.offsets[i] : i) * 86400000;
+    }
+    match /journals/{uid}/entries/{entry} {
+      allow read, delete: if active() && own(uid);
+      function valid(d) {
+        return d.at == request.time && (
+          (entry == 'pet' && d.keys().hasOnly(['name','tint','gear','at'])
+            && d.name is string && d.name.size() <= 24 && d.tint is int && d.tint >= 0 && d.tint <= 3
+            && d.gear is int && d.gear >= 0 && d.gear <= 5)
+          || (entry != 'pet' && d.keys().hasOnly(['ref','note','color','text','at'])
+            && d.ref is string && d.ref.size() < 120 && d.note is string && d.note.size() <= 1500
+            && d.get('text','') is string && d.get('text','').size() < 3000
+            && d.get('color',0) in [0,1,2,3,4]));
+      }
+      allow create, update: if active() && own(uid) && valid(request.resource.data);
+    }
+    match /garden/{item} {
+      allow read: if teacher() || visibleComment();
+      function prayer(d) {
+        return d.keys().hasOnly(['uid','body','pin','at','answered','status'])
+          && own(d.uid) && d.body is string && d.body.size() > 0 && d.body.size() <= 600
+          && d.at == request.time && d.answered == false
+          && ((d.pin == false && d.status == 'pending') || (teacher() && d.pin == true && d.status == 'approved'));
+      }
+      allow create: if active() && prayer(request.resource.data);
+      allow update: if active() && (
+        (teacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status in ['approved','hidden'])
+        || (own(resource.data.uid) && resource.data.status == 'approved'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answered'])
+          && request.resource.data.answered == true));
+    }
+    match /encouragement/{key} {
+      allow read: if active();
+      function validVote(d) {
+        return d.keys().hasOnly(['uid','type','target']) && own(d.uid)
+          && d.target is string && d.target.matches('^[sp][A-Za-z0-9-]{1,100}$')
+          && key == d.target + '_' + d.uid && d.type in [0,1,2,3,4,5];
+      }
+      allow create: if active() && validVote(request.resource.data);
+      allow update: if active() && own(resource.data.uid) && validVote(request.resource.data);
+      allow delete: if active() && own(resource.data.uid);
+    }
+    match /highlights/{post} {
+      allow read: if active();
+      allow create, update: if teacher() && request.resource.data.keys().hasOnly(['at','pin','feature'])
+        && request.resource.data.at == request.time && request.resource.data.pin is bool
+        && request.resource.data.feature is bool;
+    }
     function planShape(d) {
-      return d.keys().hasOnly(['title', 'subtitle', 'mode', 'start', 'days'])
+      return d.keys().hasOnly(['title', 'subtitle', 'mode', 'start', 'days', 'guide', 'offsets'])
         && d.title is string && d.title.size() >= 1 && d.title.size() <= 90
         && d.subtitle is string && d.subtitle.size() <= 120
         && d.mode in ['daily', 'countdown']
         && d.start is int && d.start >= 0 && d.start <= 4102416000000
         && (d.start + 28800000) % 86400000 == 0
+        && d.get('guide', {}) is map
+        && (!('offsets' in d) || (d.offsets is list && d.offsets.size() == d.days.size() && d.offsets[0] == 0))
         && d.days is list && d.days.size() >= 1 && d.days.size() <= 366;
     }
     function summaryPath(plan, uid) {
@@ -83,7 +135,7 @@ service cloud.firestore {
         || (resource.data.get('archived', false) == false && planShape(request.resource.data) && (
           resource.data.start > request.time.toMillis()
           || (request.resource.data.start <= request.time.toMillis()
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'subtitle', 'mode', 'start']))
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'subtitle', 'mode', 'start', 'guide']))
         ))
       );
       match /progress/{uid} {
@@ -115,7 +167,7 @@ service cloud.firestore {
           return schedule.get('archived', false) == false
             && d.keys().hasOnly(['index', 'at']) && d.index is int
             && d.index >= 0 && d.index < schedule.days.size() && key == string(d.index)
-            && schedule.start + d.index * 86400000 <= request.time.toMillis()
+            && scheduled(schedule,d.index) <= request.time.toMillis()
             && d.at == request.time
             && getAfter(summaryPath(plan, uid)).data.last == key
             && getAfter(summaryPath(plan, uid)).data.at == request.time;
@@ -146,7 +198,7 @@ service cloud.firestore {
           && d.createdAt == request.time && d.body is string && d.body.size() >= 1 && d.body.size() <= 1800
           && d.planId is string && d.dayIndex is int && d.dayIndex >= 0 && d.dayIndex < plan.days.size()
           && plan.get('archived', false) == false
-          && plan.start + d.dayIndex * 86400000 <= request.time.toMillis();
+          && scheduled(plan,d.dayIndex) <= request.time.toMillis();
       }
       allow create: if chapterPost(request.resource.data);
       allow update: if moderation();
