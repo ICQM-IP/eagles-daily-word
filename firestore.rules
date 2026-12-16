@@ -44,7 +44,18 @@ service cloud.firestore {
         && !exists(account(request.auth.uid))
         && getAfter(account(request.auth.uid)).data.role == 'student';
     }
+    match /letters/{recipient}/cards/{card} {
+      allow read: if own(recipient) && student();
+      allow create: if teacher() && get(account(recipient)).data.active == true
+        && get(account(recipient)).data.role == 'student'
+        && request.resource.data.keys().hasOnly(['from','body','at'])
+        && request.resource.data.from == request.auth.uid && request.resource.data.at == request.time
+        && request.resource.data.body is string && request.resource.data.body.size() > 0
+        && request.resource.data.body.size() <= 360;
+    }
     match /members/{uid} {
+      allow update: if own(uid) && student() && request.resource.data.shareProgress is bool
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shareProgress']);
       allow get: if own(uid) || teacher() || (active() && resource.data.active);
       allow list: if teacher() || (active() && resource.data.active);
       allow create: if memberShape(request.resource.data) && request.resource.data.role == 'student'
