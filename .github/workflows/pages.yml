@@ -22,6 +22,17 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - name: Build home screen icons
+        run: |
+          if ! command -v convert >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick
+          fi
+          base64 --decode site/eagle-star.png.b64 > "$RUNNER_TEMP/eagle-star.png"
+          for size in 180 192 512; do
+            convert "$RUNNER_TEMP/eagle-star.png" -resize "${size}x${size}" -alpha off -strip "PNG24:site/assets/eagle-star-$size.png"
+          done
+          rm site/eagle-star.png.b64
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
