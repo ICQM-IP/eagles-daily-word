@@ -1,3 +1,4 @@
+import {decorate,avatars,milestones,collection,scene} from './student.js';
 import {dateKey, midnight, dayDate, readable, DAY, stageIndex, parseDays} from './model.js';
 const esc = v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const $=(s,r=document)=>r.querySelector(s);
@@ -7,7 +8,7 @@ const box=(heading,body)=>`<section class="panel extra"><h2>${esc(heading)}</h2>
 const field=(id,name,value='',type='text')=>`<label>${name}<input id="${id}" type="${type}" value="${esc(value)}" maxlength="450"></label>`;
 const song=url=>/^https:\/\/(?:www\.|music\.|m\.)?(?:youtube\.com|youtu\.be)\//i.test(url||'');
 const colours=['應許','成長','禱告','愛','敬拜'];
-const icons=['🙏 代禱','❤️ 阿們','💪 加油','🕊️ 平安','✨ 啟發'];
+const icons=['🙏 我會為你禱告','❤️ 感謝你的分享','💪 一起加油','🕊️ 願主賜你平安','💡 我也有新的領受'];
 const gear=['','🧣','🎸','🎧','🎄','👑'];
 const select=(id,labels,i=0)=>`<select id="${id}">${labels.map((v,j)=>`<option value="${j}" ${j===i?'selected':''}>${esc(v)}</option>`).join('')}</select>`;
 const portrait=(n,p={})=>`<span class="pet tint${Number(p.tint)||0}"><picture><source media="(prefers-reduced-motion:reduce)" srcset="./assets/growth-${n}.png"><img alt="小鷹成長階段 ${n+1}" src="./assets/growth-${n}.gif"></picture><i>${gear[p.gear]||''}</i></span>`;
@@ -167,7 +168,7 @@ export function finale(p,checks,plans){
 }
 export function mission(p,count,size){
   const target=p.guide?.goal||Math.max(1,Math.ceil(size*p.days.length*.7));
-  return box('Together We Soar · 全隊目標',`<p>${count} / ${target} 章次</p><progress max="${target}" value="${count}"></progress>`+
+  return milestones(count)+box('Together We Soar · 全隊目標',`<p>${count} / ${target} 章次</p><progress max="${target}" value="${count}"></progress>`+
     (count>=target?`<div class="award">${portrait(6,{gear:5})}<strong>✦ 同心展翅</strong> ${esc(p.guide?.reward||'多謝每一位同行嘅隊員！')}</div>`:'每一次閱讀，都係全隊一齊踏出嘅一步。'));
 }
 const dayMs=86400000;
@@ -213,7 +214,7 @@ async function journey(c,root,actions){
     const entries=await c.store.mine(),pet=entries.find(x=>x.id==='pet')||{};
     const options=['原裝','圍巾 · 1 課','結他 · 4 課','耳機 · 8 課','聖誕樹 · 13 課','皇冠 · 24 課'].filter((_,i)=>count>=[0,1,4,8,13,24][i]);
     priv.innerHTML=box('My Eagle · '+(pet.name||'我的小鷹'),`<div id="portrait"></div><div class="row">${field('petName','小鷹名字',pet.name)}<label>羽色${select('tint',['原色','青綠','紫羅蘭','玫瑰'],pet.tint)}</label><label>配件${select('gear',options,pet.gear)}</label>${b('pet','儲存造型')}</div><small>累積 1、4、8、13、24 課解鎖配件</small>`)+
-      box('金句庫及私人手帳',entries.filter(e=>e.id!=='pet').sort((a,b)=>b.at-a.at).map(e=>`<details><summary>${esc(e.ref)} · ${esc(colours[e.color]||'私人反思')}</summary><p>${esc(e.text)}</p><p>${esc(e.note)}</p>${b('forget','刪除此紀錄',e.id)}</details>`).join('')||'閱讀時按一下經節，就可以收藏。');
+      collection(entries,colours,esc,b);
     const getPet=()=>({name:$('#petName',root).value.trim().slice(0,24),tint:+$('#tint',root).value,gear:+$('#gear',root).value});
     const preview=()=>$('#portrait',root).innerHTML=portrait(stageIndex(count,24),getPet());
     $('#gear',root).onchange=$('#tint',root).onchange=preview;preview();
@@ -294,14 +295,14 @@ async function garden(c,root,actions){
   const {store,teacher,uid}=c;
   const [items,votes]=await Promise.all([store.prayers(),store.votes()]);
   if(!root?.isConnected)return;
-  root.innerHTML=box('Prayer Garden · 禱告花園',`<p>只寫自己嘅需要。私人禱告只有你可見。提交審核後老師可閱讀，批准後全隊可見。</p>
+  root.innerHTML=scene(4)+box('Prayer Garden · 禱告花園',`<p>天父樂意聆聽你心裏每一句說話。無論是感恩、擔心，還是小小的心願，都可以帶到祂面前。</p>
     <textarea id="prayer" maxlength="600" placeholder="代禱事項或感恩見證"></textarea>
-    ${b('privatePrayer','只存私人手帳')+b('submitPrayer','交老師審核')+(teacher?b('teamPrayer','發佈全隊置頂代禱'):'')}
+    <div class="garden-options"><div>${b('privatePrayer','私人禱告')}<small>只有你可以看見 · 存入成長手帳</small></div><div>${b('submitPrayer','邀請大家代禱')}<small>經老師批准後，全隊可以看見</small></div></div>${teacher?b('teamPrayer','發佈全隊置頂代禱'):''}
     ${items.sort((a,b)=>Number(b.pin)-Number(a.pin)||b.at-a.at).map(item=>{
       const own=item.uid===uid,live=item.status==='approved',people=votes.filter(v=>v.target==='p'+item.id);
-      return `<article><small>${item.pin?'✦ 全隊代禱 · ':''}${item.answered?'已蒙應允':live?'隊內可見':item.status==='pending'?'等候審核':'已收起'}</small><p>${esc(item.body)}</p>
+      return `<article><span class="sprout" aria-hidden="true">${item.answered?'🌸':live?'🌿':'🌱'}</span><small>${item.pin?'✦ 全隊代禱 · ':''}${item.answered?'禱告蒙應允':live?'隊內可見':item.status==='pending'?'等候審核':'已收起'}</small><p>${esc(item.body)}</p>
       ${live?b('pray',(people.some(v=>v.uid===uid)?'✓ ':'')+'我已為你禱告 · '+people.length,item.id):''}
-      ${live&&own&&!item.answered?b('answered','已蒙應允',item.id):''}
+      ${live&&own&&!item.answered?b('answered','禱告蒙應允',item.id):''}
       ${teacher&&!live?b('approve','批准公開',item.id):''}${teacher&&item.status!=='hidden'?b('hide','收起',item.id):''}</article>`;
     }).join('')}`);
   const content=()=>{const v=$('#prayer',root).value.trim();if(!v)throw Error('請輸入禱告。');return v};
@@ -336,7 +337,8 @@ async function community(c,root,actions){
     localStorage.setItem(key,String(api.now()));
   };
   actions.replies();
-  for(const t of threads)if(staff.has(t.dataset.author))t.insertAdjacentHTML('afterbegin','<span class="badge">帶隊老師</span>');
+  for(const t of threads)if(staff.has(t.dataset.author))t.insertAdjacentHTML('afterbegin','<span class="badge gold-staff">★ 帶隊老師</span>');
+  void avatars(c,threads,members).catch(()=>{});
   const [votes,pins]=await Promise.all([store.votes(),store.pins()]);
   for(const t of threads){
     const id=t.dataset.post,pin=pins.find(x=>x.id===id);
@@ -371,6 +373,7 @@ export async function enhance(c){
   const root=document.createElement('div');
   root.className='journey';
   main.append(root);
+  void decorate(c,main,root).catch(()=>c.notify('未能載入成長資料，請稍後再試。',true));
   const actions={night(){localStorage.setItem('eagles-night',document.documentElement.classList.contains('night')?'0':'1');theme()}};
   main.onclick=async e=>{
     const el=e.target.closest('[data-do]');if(!el||!Object.hasOwn(actions,el.dataset.do))return;

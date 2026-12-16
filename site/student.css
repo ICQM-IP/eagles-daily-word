@@ -1,0 +1,32 @@
+@import url("./scenes.css");
+.trail-scene{aspect-ratio:6.1;background-size:100% 607%;background-repeat:no-repeat;display:flex;align-items:center;border-radius:22px;overflow:hidden;margin:0 auto 16px;isolation:isolate;position:relative;width:100%}
+.trail-scene:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff7e7ed,transparent 68%);z-index:-1}
+.trail-scene span{color:#263e56;font-size:clamp(1.22rem,4vw,2.4rem);font-weight:900;margin-left:5%;letter-spacing:.065em;text-shadow:0 2px 6px #fff}
+.trail{margin-block:16px;padding:clamp(16px,3vw,26px);overflow-wrap:anywhere}
+.stops,.garden-options{display:grid;gap:10px;grid-template-columns:repeat(6,minmax(0,1fr));margin-block:1rem}
+.stops>div,.garden-options>div{border-radius:16px;padding:12px 4px;text-align:center;font-weight:700;color:#244338;background:#e2f1df;font-size:.91rem}
+.stops .later{background:#f2eee7;color:#605c56}
+.stops .later span{filter:grayscale(.85);opacity:.7}
+.stops span,.sprout{display:block;font-size:2rem}
+.stops small,.garden-options small{display:block;margin-top:6px;font-weight:500}
+.garden-options{grid-template-columns:1fr 1fr}
+.garden-options>div{padding:12px}
+.garden-options>div:first-child{background:#fff2d8;color:#60451e}
+.sprout{display:inline-block;transform-origin:bottom;animation:bud .8s ease-out;margin-right:8px}
+.trail-face{width:44px;height:44px;float:left;object-fit:contain;border-radius:50%;margin:0 10px 6px 0;background:#f5edda;text-align:center;font-size:23px;line-height:44px}
+.badge.gold-staff{background:#ffe6a0;color:#693d0b;border:1px solid #d6ab4c}
+.reactions{display:flex;flex-wrap:wrap;gap:5px}
+.reactions .chip{white-space:normal;font-size:.87rem;margin:0}
+.notebook summary{font-weight:700;padding:12px 0;cursor:pointer}
+.notebook article,.notebook details{border-top:1px solid #99805b44;padding:6px 0}
+.notebook p{white-space:pre-wrap}
+.notebook label,.notebook textarea,.notebook select{display:block;width:100%;margin-block:12px}
+.flight-message{position:fixed;z-index:10000;left:50%;transform:translateX(-50%);bottom:18vh;width:min(90vw,380px);padding:20px;text-align:center;border-radius:24px;background:#fff6df;color:#283e54;box-shadow:0 12px 50px #16243942;border:2px solid #ebcf90}
+.flight-message a{color:#184761;font-weight:700}
+.flight-path{border-bottom:2px dashed #d3a755;margin-bottom:12px;color:#ac7316;position:relative;height:64px}
+.flight-path img{position:absolute;width:20%;height:64px;object-fit:contain;left:var(--after);bottom:0;animation:soar 1.7s both}
+@keyframes soar{0%{left:var(--before);transform:translateY(6px)}50%{transform:translateY(-26px) rotate(8deg)}100%{left:var(--after)}}
+@keyframes bud{0%{transform:scale(.25)}75%{transform:scale(1.12)}}
+@media(max-width:760px){.stops{grid-template-columns:repeat(3,minmax(0,1fr))}.trail-scene{aspect-ratio:3.5;background-size:auto 607%;background-position-x:72%}.trail-scene:before{background:linear-gradient(90deg,#fff7e7ed,transparent 78%)}}
+@media(max-width:440px){.garden-options{grid-template-columns:1fr}.stops>div{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){.sprout,.flight-path img{animation:none}}

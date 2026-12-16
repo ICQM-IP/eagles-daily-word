@@ -56,6 +56,8 @@ export async function makeFirebase() {
       const entry=id=>ref('journals',uid,'entries',id);
       return {
         mine:()=>all(group('journals',uid,'entries')),
+        letters:()=>all(group('letters',uid,'cards')),
+        deliver:(to,body)=>addDoc(group('letters',to,'cards'),{from:uid,body,at:serverTimestamp()}),
         save:(id,v)=>setDoc(entry(id),{...v,at:serverTimestamp()}),
         drop:id=>deleteDoc(entry(id)),
         votes:()=>all(group('encouragement')),

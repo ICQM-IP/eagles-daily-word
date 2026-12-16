@@ -1,6 +1,7 @@
-import {camp} from './camp.js';
+import {camp} from './camp.js?v=42';
+import {celebrate} from './student.js';
 import {adventure} from './adventure.js';
-import {start,enhance,mission,finale,editor,planExtras,remind} from './journey.js';
+import {start,enhance,mission,finale,editor,planExtras,remind} from './journey.js?v=42';
 import {demoStore} from './store.js';
 start();
 import {firebaseConfig} from './config.js';
@@ -119,7 +120,7 @@ function home(plan, checks, now) {
   <div class="hero-date"><time datetime="${dateKey(dayDate(plan,index))}">${month} · ${day}</time><span>${dayLabel}</span></div>
   <h1>${escape(plan.title)}</h1><p class="hero-subtitle">${escape(plan.subtitle)}</p>
   <div class="hero-action">${started ? '<p class="hero-chapter">' + escape(chapterName(plan.days[index])) + '</p>' : ''}${latest}</div>
-  ${catchUp >= 0 ? `<button type="button" class="text-button catch-up" data-action="chapter" data-id="${catchUp}">補讀最早未讀：${escape(chapterName(plan.days[catchUp]))}</button>` : ''}
+  ${catchUp >= 0 ? `<button type="button" class="text-button catch-up" data-action="chapter" data-id="${catchUp}">繼續閱讀 · ${escape(chapterName(plan.days[catchUp]))}</button>` : ''}
   </div><div class="hero-art">${bookSticker('hero-sticker')}</div></section>
   <div class="dashboard"><section class="panel calendar"><div class="section-head"><div><h2>${plan.mode === 'countdown' ? '倒數日曆' : '每日讀經'}</h2></div><span class="badge">${count} / ${total} 已讀</span></div>
   ${schedule(plan,done,now)}
@@ -160,7 +161,7 @@ async function reading(plan, checks, now) {
     <p class="muted"><small>${lang === 'zh' ? '新標點和合本' : 'World English Bible Classic'} · 公有領域 · <a href="#privacy">經文來源</a></small></p>
     </div><div class="reading-actions">
       <button class="button secondary" data-action="chapter" data-id="${index-1}" ${index === 0 ? 'disabled' : ''}>← 上一章</button>
-      ${profile.role === 'teacher' ? '<span class="badge">老師瀏覽模式 · 不記錄學生報到</span>' : done.has(index) ? '<span class="badge complete">✓ 已報到</span>' : `<button class="button" data-action="check" data-id="${index}">${sameDay ? '今日報到' : '完成補讀'} ✓</button>`}
+      ${profile.role === 'teacher' ? '<span class="badge">老師瀏覽模式 · 不記錄學生報到</span>' : done.has(index) ? '<span class="badge complete">✓ 已報到</span>' : `<button class="button" data-action="check" data-id="${index}">${sameDay ? '今日報到' : '完成這一章'} ✓</button>`}
       <button class="button secondary" data-action="chapter" data-id="${index+1}" ${readable(plan,index+1,now) ? '' : 'disabled'}>下一章 →</button>
     </div>${await wall(plan,index)}</section>`;
 }
@@ -507,8 +508,8 @@ async function clickAction(control) {
         notify('你已完成整個讀經計劃。展翅時刻到了！');
       } else {
         await render();
-        notify('報到已儲存。');notice.classList.add('stamped');
       }
+      celebrate(checks.length,plan.days.length,dateKey(api.now())!==dateKey(dayDate(plan,+id)));
       break;
     }
     case 'thread':
@@ -695,7 +696,7 @@ async function boot() {
   const response = await fetch('./assets/bible/books.json');
   if (!response.ok) throw Error('無法載入書卷資料。');
   books = await response.json();
-  api = firebaseConfig ? await (await import('./firebase.js?v=20261202-nicknames')).makeFirebase() : makeDemo();
+  api = firebaseConfig ? await (await import('./firebase.js?v=42')).makeFirebase() : makeDemo();
   setInterval(()=>remind(profile?.active&&user?.uid,notify),30000);
   api.observe(async (identity) => {
     const version = ++authEpoch;

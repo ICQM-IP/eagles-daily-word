@@ -1,5 +1,5 @@
 import {dayDate,dateKey,stages,stageIndex} from './model.js';
-import {dashboardRows,csv} from './journey.js';
+import {dashboardRows,csv} from './journey.js?v=42';
 const filters=['全部隊員','今日未讀','連續 3 課未讀','連續 7 課未讀','尚未開始','完成全期','近七日重新開始','近七日活躍','尚未啟用','今日完成','今日關顧','值得鼓勵','已停用',...stages.map(([s])=>'成長 · '+s)];
 const keys={'當日':'✓','補讀':'補','未讀':'○','未開放':'–'};
 const paths=['M4 12l5 5L20 6','M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M17 4a4 4 0 010 7M22 21v-2a4 4 0 00-3-4','M2 12h5l4-9 4 18 3-9h4','M4 17h16l-2-4V9a6 6 0 00-12 0v4zM10 21h4'];
