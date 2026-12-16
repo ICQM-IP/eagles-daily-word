@@ -1,4 +1,10 @@
 @import url("./scenes.css");
+.trail-scene.scene1{background-position-y:20%}
+.trail-scene.scene2{background-position-y:40%}
+.trail-scene.scene3{background-position-y:60%}
+.trail-scene.scene4{background-position-y:80%}
+.trail-scene.scene5{background-position-y:100%}
+.settings input[type=checkbox]{width:auto}
 .trail-scene{aspect-ratio:6.1;background-size:100% 607%;background-repeat:no-repeat;display:flex;align-items:center;border-radius:22px;overflow:hidden;margin:0 auto 16px;isolation:isolate;position:relative;width:100%}
 .trail-scene:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff7e7ed,transparent 68%);z-index:-1}
 .trail-scene span{color:#263e56;font-size:clamp(1.22rem,4vw,2.4rem);font-weight:900;margin-left:5%;letter-spacing:.065em;text-shadow:0 2px 6px #fff}

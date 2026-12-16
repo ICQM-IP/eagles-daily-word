@@ -2,7 +2,7 @@ import {stageIndex,dateKey} from './model.js';
 const labels=['小鷹冒險旅程','每日靈糧','小鷹之家','營火分享','禱告花園','成長足跡'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 export function scene(i){
- return '<div class="trail-scene scene'+i+'" style="background-position-y:'+i*20+'%"><span>'+labels[i]+'</span></div>';
+ return '<div class="trail-scene scene'+i+'"><span>'+labels[i]+'</span></div>';
 }
 const goals=[[50,'🪺','第一個小巢'],[100,'⛺','森林營地'],[200,'🌳','森林樹屋'],[400,'⛪','山頂小教堂'],[600,'🔥','星空營火'],[1000,'🦅','一起展翅']];
 export function milestones(count){
@@ -63,7 +63,7 @@ async function compose(c,main,root){
   if(!confirm('只寄給「'+m.nickname+'」。寄出後不能收回。\n\n'+body+'\n\n確定寄出嗎？'))return;
   send.disabled=field.disabled=select.disabled=true;
   try{await c.store.deliver(m.id,body);status.textContent='已寄給 '+m.nickname+'。';field.value='';select.value=''}
-  catch{status.textContent='未能確認寄出，請檢查連線及權限。'}
+  catch(e){status.textContent=e.code==='permission-denied'?'鼓勵卡權限尚未開通或收件人已停用，未有寄出。':'未能確認寄出，請檢查連線及權限。'}
   finally{send.disabled=field.disabled=select.disabled=false}
  };
  (main.querySelector('#camp')||root).before(card);
@@ -78,19 +78,26 @@ export async function decorate(c,main,root){
  if(current==='account'){
    const settings=main.querySelector('.settings'),profile=await api.member(uid);
    if(!root.isConnected||!settings)return;
-   const label=document.createElement('label');label.innerHTML='<input type="checkbox" style="width:auto"> 在營火分享顯示我的成長小鷹';
-   const toggle=label.querySelector('input');toggle.checked=!!profile.shareProgress;
+   const label=document.createElement('label');label.innerHTML='<input type="checkbox"> 在營火分享顯示我的成長小鷹';
+   const toggle=label.querySelector('input');toggle.disabled=true;toggle.checked=!!profile.shareProgress;
    toggle.onchange=async()=>{toggle.disabled=true;try{await api.profile(uid,{shareProgress:toggle.checked});c.notify('已儲存頭像設定。')}catch{toggle.checked=!toggle.checked;c.notify('設定未能儲存。',true)}finally{toggle.disabled=false}};
    settings.append(label);
  }
  if(current!=='account'&&sessionStorage.getItem(key))return;
- const cards=(await store.letters()).sort((a,b)=>b.at-a.at);
+ let cards;
+ try{cards=(await store.letters()).sort((a,b)=>b.at-a.at)}
+ catch(e){
+   if(e.code!=='permission-denied')throw e;
+   if(root.isConnected&&current==='account')main.querySelector('.settings input[type=checkbox]')?.parentElement.remove();
+   return;
+ }
  if(!root.isConnected)return;
  sessionStorage.setItem(key,'checked');
  if(current==='account'){
   const shelf=document.createElement('section');shelf.className='panel trail notebook';
   shelf.innerHTML='<h2>💌 老師的鼓勵卡（'+cards.length+'）</h2>'+(cards.map(m=>'<details><summary>'+dateKey(m.at)+' · 老師給我的信</summary><p>'+esc(m.body)+'</p></details>').join('')||'收到的鼓勵卡會收藏在這裏。');
   main.querySelector('.settings')?.before(shelf);
+  const pref=main.querySelector('.settings input[type=checkbox]');if(pref)pref.disabled=false;
   if(cards.length)localStorage.setItem(key,cards[0].id);
  }else if(cards.length&&localStorage.getItem(key)!==cards[0].id){
   const el=toast('<span class="sprout">🦅 💌</span><a href="#account">小鷹送來老師的鼓勵卡，去看看 →</a>',8500);

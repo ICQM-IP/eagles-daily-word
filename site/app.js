@@ -1,7 +1,7 @@
 import {camp} from './camp.js?v=42';
-import {celebrate} from './student.js';
+import {celebrate} from './student.js?v=44';
 import {adventure} from './adventure.js';
-import {start,enhance,mission,finale,editor,planExtras,remind} from './journey.js?v=42';
+import {start,enhance,mission,finale,editor,planExtras,remind} from './journey.js?v=44';
 import {demoStore} from './store.js';
 start();
 import {firebaseConfig} from './config.js';

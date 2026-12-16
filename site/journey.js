@@ -1,4 +1,4 @@
-import {decorate,avatars,milestones,collection,scene} from './student.js';
+import {decorate,avatars,milestones,collection,scene} from './student.js?v=44';
 import {dateKey, midnight, dayDate, readable, DAY, stageIndex, parseDays} from './model.js';
 const esc = v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const $=(s,r=document)=>r.querySelector(s);
