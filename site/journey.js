@@ -294,7 +294,7 @@ async function garden(c,root,actions){
   const {store,teacher,uid}=c;
   const [items,votes]=await Promise.all([store.prayers(),store.votes()]);
   if(!root?.isConnected)return;
-  root.innerHTML=box('Prayer Garden · 禱告花園',`<p>只寫自己嘅需要，避免留下真名、聯絡資料或其他人嘅私事。私人禱告只有你可見。提交審核後老師可閱讀，批准後全隊可見。</p>
+  root.innerHTML=box('Prayer Garden · 禱告花園',`<p>只寫自己嘅需要。私人禱告只有你可見。提交審核後老師可閱讀，批准後全隊可見。</p>
     <textarea id="prayer" maxlength="600" placeholder="代禱事項或感恩見證"></textarea>
     ${b('privatePrayer','只存私人手帳')+b('submitPrayer','交老師審核')+(teacher?b('teamPrayer','發佈全隊置頂代禱'):'')}
     ${items.sort((a,b)=>Number(b.pin)-Number(a.pin)||b.at-a.at).map(item=>{
