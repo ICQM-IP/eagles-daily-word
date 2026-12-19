@@ -67,6 +67,62 @@ const topics=[
     ["每早晨都是新的","LAM",3,21,24,"如果明天有一個重新開始的機會，你想再試甚麼？"],
     ["彼此扶持","ECC",4,9,10,"誰曾經在你跌倒時扶起你？現在你又可以扶持誰？"],
     ["繼續向前跑","HEB",12,1,3,"甚麼使你走得很吃力？你想放下甚麼，重新專注在耶穌身上？"]
+  ]],
+  ["⚡","我很生氣",[
+    ["先聽，慢慢說","JAS",1,19,20,"你最想對方明白甚麼？先聽完他的話，你會怎樣回應？"],
+    ["柔和的回答","PRO",15,1,1,"把你最想衝口而出的那句話，換一個溫和而坦白的說法。"],
+    ["別讓怒氣過夜","EPH",4,26,27,"你需要先冷靜一下，還是找一位信任的大人一起處理？"],
+    ["停一停","PRO",14,29,29,"下次快要發脾氣時，有甚麼方法可以讓自己慢下來？"],
+    ["盡力和睦","ROM",12,17,18,"在保護自己和別人的前提下，你可以踏出哪一步？"]
+  ]],
+  ["☂","我感到孤單",[
+    ["主與我同行","PSA",23,4,4,"走過低谷時，你最希望有人怎樣陪伴你？"],
+    ["永不離開","DEU",31,8,8,"面對陌生環境時，這段經文給你甚麼鼓勵？"],
+    ["有人記得我","ISA",49,15,16,"感到自己被忘記時，你想把甚麼告訴神？"],
+    ["真心的朋友","PRO",17,17,17,"有誰曾在困難中陪伴你？今天可以主動跟他打個招呼嗎？"],
+    ["互相鼓勵","1TH",5,11,11,"你願意邀請哪位同學一起吃午飯或練習？"]
+  ]],
+  ["↶","我做錯了事",[
+    ["坦白承認","1JN",1,8,9,"向神說出一件你想承認的事。你盼望祂怎樣幫助你？"],
+    ["不再隱瞞","PSA",32,5,5,"把錯誤說出來為甚麼不容易？誰可以陪你面對？"],
+    ["重新開始","PSA",51,10,12,"你希望自己的心和態度有甚麼改變？"],
+    ["勇敢彌補","LUK",19,8,10,"撒該用行動回應耶穌。你可以怎樣彌補造成的傷害？"],
+    ["學習饒恕","EPH",4,31,32,"你想向誰真誠道歉？試想一句不推卸責任的說話。"]
+  ]],
+  ["◇","我不知道如何選擇",[
+    ["信靠與引導","PRO",3,5,6,"把面前的選擇告訴神。你最放不下哪一個結果？"],
+    ["下一步的光","PSA",119,105,105,"還看不清整條路時，今天可以先走哪一步？"],
+    ["聽取意見","PRO",15,22,22,"有哪位成熟可信的人，能從另一個角度給你意見？"],
+    ["分辨重要的事","PHP",1,9,10,"哪個選擇能幫助你更有愛心，也更有判斷力？"],
+    ["行公義，好憐憫","MIC",6,8,8,"你的選擇會怎樣影響別人？怎樣做會更公平和仁慈？"]
+  ]],
+  ["♬","我害怕上台",[
+    ["剛強與愛","2TI",1,7,7,"上台前，你最希望神賜你勇氣、愛心，還是自律？"],
+    ["看見自己的不足","EXO",4,10,12,"摩西也擔心自己說得不好。你想怎樣把顧慮交給神？"],
+    ["把眼光轉向主","PSA",27,1,1,"當你很在意別人的目光時，可以用哪一句經文提醒自己？"],
+    ["各盡其職","1PE",4,10,11,"這次服侍中，你可以用自己的恩賜幫助哪一位隊友？"],
+    ["獻上心裏的話","PSA",19,14,14,"上台之前，試用一句禱告把今天的演出獻給神。"]
+  ]],
+  ["◡","我想學習愛人",[
+    ["愛是有耐性","1CO",13,4,7,"今天你最需要在哪件小事上多一點耐性？"],
+    ["用行動去愛","1JN",3,17,18,"看見身邊有人需要幫忙，你可以做哪件實際的事？"],
+    ["留意別人的需要","PHP",2,3,4,"排練時，有哪位隊友的意見值得你多聽一次？"],
+    ["彼此相愛","JHN",13,34,35,"別人從我們相處的方式，可以看見怎樣的愛？"],
+    ["成為好鄰舍","LUK",10,33,37,"有誰平日不太受注意？你可以怎樣主動關心他？"]
+  ]],
+  ["☼","我很開心",[
+    ["為今天歡喜","PSA",118,24,24,"今天哪一個畫面令你忍不住笑起來？"],
+    ["把喜樂說出來","PSA",126,2,3,"你想向誰分享神為你做的一件美事？"],
+    ["從心歡唱","JAS",5,13,13,"哪首詩歌最能表達你現在的心情？"],
+    ["分享快樂","NEH",8,10,10,"今天你可以怎樣把快樂帶給一個被忽略的人？"],
+    ["常在愛中","JHN",15,9,11,"耶穌怎樣描述祂的喜樂？你想怎樣回應祂的愛？"]
+  ]],
+  ["❧","我想更加認識神",[
+    ["一心尋求","JER",29,12,13,"你最想向神問一個甚麼問題？"],
+    ["嚐嚐主恩","PSA",34,8,8,"回想最近一件小事，你在哪裏體會到神的美善？"],
+    ["看看耶穌","JHN",14,8,10,"腓力想看見父神。耶穌的回答讓你有甚麼發現？"],
+    ["每天查考","ACT",17,11,11,"讀到不明白的經文時，你可以怎樣查考和求證？"],
+    ["在愛中成長","EPH",3,16,19,"你盼望在哪一方面更深體會基督的愛？"]
   ]]
 ];
 const abbrev='創 出 利 民 申 書 士 得 撒上 撒下 王上 王下 代上 代下 拉 尼 斯 伯 詩 箴 傳 歌 賽 耶 哀 結 但 何 珥 摩 俄 拿 彌 鴻 哈 番 該 亞 瑪 太 可 路 約 徒 羅 林前 林後 加 弗 腓 西 帖前 帖後 提前 提後 多 門 來 雅 彼前 彼後 約一 約二 約三 猶 啟'.split(' ');
@@ -81,7 +137,7 @@ export function editionButton(key){
 }
 const bookLink=(code,n,v='')=>'#bible/'+code+'/'+n+(v?'/'+encodeURIComponent(v):'');
 const shortRef=(books,code,n,v)=>books[code][0]+' '+n+(v?':'+v:' 章');
-export const topicPage=()=>'<section class="reader panel paper"><p class="eyebrow">SOARING EAGLES · REFLECTION</p><h1>此刻的我</h1><p>揀一個主題，從五段經文中選一段，安靜讀一讀。</p><div class="mood-grid">'+topics.map(([icon,name],i)=>button('mood',icon+'　'+name,i)).join('')+'</div><p class="muted">選擇只在這裏顯示，不會加入歷史或通知其他人。</p><div id="reflection"></div></section>';
+export const topicPage=()=>'<section class="reader panel paper"><p class="eyebrow">SOARING EAGLES · REFLECTION</p><h1>此刻的我</h1><p>揀一個主題，從五段經文中選一段，安靜讀一讀。</p><div class="topic-picks">'+button('todayWord','☀ 今日默想')+button('randomWord','✦ 隨機給我一段經文')+'</div><div class="mood-grid">'+topics.map(([icon,name],i)=>button('mood',icon+'　'+name,i)).join('')+'</div><p class="muted">選擇只在這裏顯示，不會加入歷史或通知其他人。</p><div id="reflection"></div></section>';
 export function tabs(page,member){return '<nav-independent class="b-tabs" role="navigation" aria-label="聖經閱讀方式">'+[['read','每日讀經'],['bible','自由讀經'],['topics','主題讀經']].map(([key,name])=>'<a href="#'+(key==='read'&&!member?'home':key)+'" '+(key===page?'aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav-independent>'}
 let stop=()=>{};
 export function resetStudio(){stop();stop=()=>{}}
@@ -178,7 +234,21 @@ export function mountStudio(ctx){
       if(moveFocus){$('#topic-title',out).focus({preventScroll:true});out.scrollIntoView({block:'start'})}
     };
     actions.retryPassage=()=>readPassage(pos);
-    actions.mood=(i,el)=>{
+    const chooseWord=index=>{
+      const group=Math.floor(index/5);
+      return actions.mood(group,all('[data-tool=mood]',main)[group],index%5);
+    };
+    const count=topics.length*5;
+    let previous=-1;
+    actions.todayWord=()=>{
+      const index=Math.floor((Date.now()+8*3600000)/86400000)*37%count;
+      previous=index;return chooseWord(index);
+    };
+    actions.randomWord=()=>{
+      const next=previous<0?Math.floor(Math.random()*count):(previous+1+Math.floor(Math.random()*(count-1)))%count;
+      previous=next;return chooseWord(next);
+    };
+    actions.mood=(i,el,startAt=0)=>{
       active=+i;
       const [icon,name,rows]=topics[active];
       all('[data-tool=mood]',main).forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
@@ -196,7 +266,7 @@ export function mountStudio(ctx){
       };
       $('#topic-prev',out).onclick=()=>readPassage(pos-1);
       $('#topic-next',out).onclick=()=>readPassage(pos+1);
-      return readPassage(0,true);
+      return readPassage(startAt,true);
     };
     actions.backTopics=()=>{
       seq++;out.replaceChildren();const items=all('[data-tool=mood]',main);
@@ -274,10 +344,10 @@ export function mountStudio(ctx){
   };
   if(lines.length){
     const tools=document.createElement('div');tools.className='b-tools';
-    tools.innerHTML=(page==='bible'?button('pick','選書卷 · 章 · 節')+button('find','搜尋'):'')+button('quiet','專注閱讀')+button('listen','朗讀')+'<span id="speech-status" role="status"></span>';
+    tools.innerHTML=(page==='bible'?button('pick','選書卷 · 章 · 節')+button('find','搜尋'):'')+button('range','多節選取')+button('quiet','專注閱讀')+button('listen','朗讀')+'<span id="speech-status" role="status"></span>';
     const field=$('.sequence-fields',main);
     if(field){field.before(tools);const details=document.createElement('details');details.innerHTML='<summary>快速跳至經節</summary>';field.before(details);details.append(field)}else $('.reader-tools',main).before(tools);
-    const quiet=()=>{const state=document.body.classList.toggle('quiet-read');$('[data-tool=quiet]',tools).textContent=state?'退出專注':'專注閱讀';if(state)window.scrollTo(0,0)};
+    const quiet=()=>{if(picking)actions.rangeOff();const near=lines.find(l=>l.getBoundingClientRect().bottom>100);const top=near?.getBoundingClientRect().top;const state=document.body.classList.toggle('quiet-read');$('[data-tool=quiet]',tools).textContent=state?'退出專注':'專注閱讀';if(near&&top<220)window.scrollBy(0,near.getBoundingClientRect().top-top);else if(state)window.scrollTo(0,0)};
     actions.quiet=quiet;
     on(document,'keydown',e=>{if(e.key==='Escape'&&!dialog&&document.body.classList.contains('quiet-read'))quiet()});
     const speakBtn=$('[data-tool=listen]',tools),status=$('#speech-status',tools);
@@ -301,33 +371,96 @@ export function mountStudio(ctx){
     };
     const stopBtn=document.createElement('button');stopBtn.className='chip stop-audio';stopBtn.type='button';stopBtn.textContent='■ 停止朗讀';stopBtn.hidden=true;main.append(stopBtn);stopBtn.onclick=()=>audioStop();
     const stopBase=audioStop;audioStop=()=>{stopBase();stopBtn.hidden=true};const play=actions.listen;actions.listen=()=>{play();stopBtn.hidden=!speaking};
-    const anchor=location.hash.split('/')[3];if(page==='bible'&&anchor){const target=lines.find(l=>encodeURIComponent(l.dataset.verse)===anchor);if(target)requestAnimationFrame(()=>{if(alive){target.scrollIntoView({block:'center'});target.focus({preventScroll:true})}})}
+    const anchor=location.hash.split('/')[3];if(page==='bible'&&anchor){const target=lines.find(l=>encodeURIComponent(l.dataset.verse)===anchor.split('-')[0]);if(target)requestAnimationFrame(()=>{if(alive){target.scrollIntoView({block:'center'});target.focus({preventScroll:true})}})}
 
-    const idOf=line=>'verse_'+book+' '+chapter+':'+line.dataset.verse;
-    const activate=async line=>{
-      audioStop();const v=line.dataset.verse,s=verseText(line),id=idOf(line),key=versions[lang];
-      if(!s||s==='—'){notify('此譯本沒有該節，請切換另一語言。');return}
+    // A range has its own journal key, so saving it never replaces a single verse's note.
+    wrap.classList.add('interactive');
+    tools.insertAdjacentHTML('afterend','<details class="gesture-help"><summary>閱讀手勢及操作</summary><p>左右滑動翻章，雙按經文旁的空白位置可進出專注模式。輕按經節製作金句卡，登入後長按可快速劃線。多節選取時依次點選開首及結尾兩節。</p></details>');
+    const bar=document.createElement('div');bar.className='range-toolbar';bar.hidden=true;
+    bar.innerHTML='<strong aria-live="polite"></strong>'+button('rangeDone','使用選段')+button('rangeOff','取消');wrap.before(bar);
+    const multi=$('[data-tool=range]',tools);
+    let picking=false,first=null,last=null,contact=null,hold=0,blockedUntil=0,blank=null;
+    const block=()=>{blockedUntil=Date.now()+620};
+    const portion=()=>first===null?[]:lines.slice(Math.min(first,last),Math.max(first,last)+1);
+    const redraw=()=>{
+      bar.hidden=!picking;multi.setAttribute('aria-pressed',String(picking));
+      const part=portion();lines.forEach(l=>l.classList.toggle('range-mark',part.includes(l)));
+      $('strong',bar).textContent=!part.length?'點選開始的一節':part.length===1?'第 '+part[0].dataset.verse+' 節 · 再選末節':'第 '+part[0].dataset.verse+'–'+part.at(-1).dataset.verse+' 節';
+      $('[data-tool=rangeDone]',bar).disabled=!part.length;
+    };
+    actions.rangeOff=()=>{picking=false;first=last=null;redraw()};
+    actions.range=()=>{if(picking)return actions.rangeOff();picking=true;redraw()};
+    const pick=line=>{const i=lines.indexOf(line);if(i<0)return;if(first===null)first=i;last=i;redraw()};
+    const rangeOf=id=>{
+      const prefix='verse_'+book+' '+chapter+':';if(!id.startsWith(prefix))return [];
+      const [a,b]=id.slice(prefix.length).split('-').map(Number);
+      return lines.filter(l=>+l.dataset.verse>=a&&+l.dataset.verse<=(b||a));
+    };
+    const paintMarks=entries=>{
+      lines.forEach(l=>l.dataset.color='');
+      for(const [id,entry] of entries)for(const l of rangeOf(id))l.dataset.color=String(entry.color??0);
+      for(const l of lines){const e=entries.get('verse_'+book+' '+chapter+':'+l.dataset.verse);if(e)l.dataset.color=String(e.color??0)}
+    };
+    const activate=async(part,fast=false)=>{
+      audioStop();if(!part.length)return;
+      const line=part[0],v=line.dataset.verse+(part.length>1?'-'+part.at(-1).dataset.verse:'');
+      const texts=part.map(verseText),s=texts.join(' '),key=versions[lang],id='verse_'+book+' '+chapter+':'+v;
+      if(texts.some(t=>!t||t==='—')){notify('所選譯本缺少這一節，請更換譯本或選段。',true);return}
+      if(s.length>=3000){notify('選段太長，請縮短至 3,000 字以內。',true);return}
       const name=shortRef(books,book,chapter,v),entries=await journal;if(!alive)return;
-      const existing=entries?.get(id);
-      selected={name,s,key,book,n:chapter,v,id,line,entries};
-      show(name,'<blockquote>'+esc(s)+'</blockquote><small>'+editionNames[key]+'</small><div class="row">'+button('art','製作金句卡')+button('copy','複製經文')+'</div>'+(entries?'<label>劃線顏色<select id="ink">'+options(colours)+'</select></label><label>私人筆記<textarea rows="4" id="personal-note" maxlength="1500">'+esc(existing?.note)+'</textarea></label>'+button('save','收藏及儲存')+(existing?button('unmark','移除收藏及筆記'):''):(uid?'<p>手帳未能連線，請重新載入。</p>':'<p><a href="#home">登入</a>後可劃線、收藏及寫私人筆記。</p>')));
+      const existing=entries?.get(id);selected={name,s,key,book,n:chapter,v,id,line,entries,part};
+      if(picking)actions.rangeOff();
+      if(fast&&entries){
+        show(name,'<p>快速劃線 · 保留原有筆記</p><div class="verse-palette">'+colours.map((label,i)=>button('quickInk',label.split(' ')[0],i)).join('')+'</div><small>選擇顏色即儲存至私人手帳。</small>');return;
+      }
+      show(name,'<blockquote>'+esc(s)+'</blockquote><small>'+editionNames[key]+'</small><div class="row">'+(s.length<=480?button('art','製作金句卡'):'<small>請選取不超過 480 字製作金句卡。</small>')+button('copy','複製經文')+(part.length===1?button('extend','選取多節'):'')+'</div>'+(entries?'<label>劃線顏色<select id="ink">'+options(colours)+'</select></label><label>私人筆記<textarea rows="4" id="personal-note" maxlength="1500">'+esc(existing?.note)+'</textarea></label>'+button('save','收藏及儲存')+(existing?button('unmark','移除收藏及筆記'):''):(uid?'<p>手帳未能連線，請重新載入。</p>':'<p><a href="#home">登入</a>後可劃線、收藏及寫私人筆記。</p>')));
       if(entries)$('#ink',dialog).value=String(existing?.color||0);
     };
+    actions.extend=()=>{const note=$('#personal-note',dialog);if(note&&note.value!==note.defaultValue)throw Error('請先儲存筆記，再選取其他經節。');dialog.close();if(document.body.classList.contains('quiet-read'))quiet();picking=true;pick(selected.line)};
+    actions.rangeDone=()=>activate(portion());
     for(const line of lines){line.tabIndex=0;line.setAttribute('role','button')}
-    journal.then(map=>{if(alive&&map)for(const line of lines)line.dataset.color=map.has(idOf(line))?String(map.get(idOf(line)).color??0):''});
+    journal.then(map=>{if(alive&&map)paintMarks(map)});
+    const cancel=()=>{clearTimeout(hold);contact=null};
+    listeners.signal.addEventListener('abort',cancel);
+    const paper=wrap.closest('.paper')||wrap;
+    const flip=right=>{
+      if(picking||dialog)return;
+      const target=page==='read'?$('.reading-actions [data-action=chapter]:'+(right?'first':'last')+'-child',main):all('.reader-head a[href^="#bible/"]',main).find(a=>a.textContent.includes(right?'上一章':'下一章'));
+      if(!target||target.disabled){notify(right?'已到最前一章。':'下一章尚未開放或已讀到最後一章。');return}
+      const thought=$('#thought',main);if(thought?.value.trim()&&!confirm('離開前請確定私人反思已儲存。繼續翻章？'))return;
+      target.click();
+    };
+    on(paper,'pointerdown',e=>{
+      cancel();if(!e.isPrimary||e.button!==0||e.target.closest('a,button,input,textarea,select,summary,dialog,.reader-tools,.range-toolbar'))return;
+      const line=e.target.closest('[data-verse]');if(!line&&e.target!==wrap&&e.target!==paper)return;
+      contact={x:e.clientX,y:e.clientY,at:Date.now(),id:e.pointerId,line};
+      if(line&&!picking)hold=setTimeout(()=>{if(!contact)return;cancel();block();void activate([line],true).catch(report)},520);
+    });
+    on(paper,'pointermove',e=>{if(!contact)return;const x=Math.abs(e.clientX-contact.x),y=Math.abs(e.clientY-contact.y);if(x+y>12)clearTimeout(hold);if(y>20&&y>x)cancel()});
+    on(paper,'pointercancel',cancel);on(paper,'contextmenu',e=>{if(e.target.closest('[data-verse]'))e.preventDefault()});
+    on(document,'pointerup',e=>{
+      if(!contact||e.pointerId!==contact.id)return;
+      const start=contact;cancel();const x=e.clientX-start.x,y=e.clientY-start.y,now=Date.now();
+      if(Math.abs(x)>68&&Math.abs(x)>2*Math.abs(y)&&now-start.at<800){block();flip(x>0);return}
+      if(!start.line&&!picking&&Math.abs(x)+Math.abs(y)<14){
+        if(blank&&now-blank.at<340&&Math.hypot(start.x-blank.x,start.y-blank.y)<35){blank=null;quiet()}else blank=start;
+      }else blank=null;
+    });
     for(const event of ['click','keydown'])on(wrap,event,e=>{
       const line=e.target.closest('[data-verse]');if(!line||(event==='keydown'&&!['Enter',' '].includes(e.key)))return;
-      e.preventDefault();e.stopImmediatePropagation();void activate(line).catch(report);
+      e.preventDefault();e.stopImmediatePropagation();if(event==='click'&&e.detail&&Date.now()<blockedUntil)return;
+      if(picking)pick(line);else void activate([line]).catch(report);
     },true);
     actions.copy=async()=>{await navigator.clipboard.writeText(selected.name+' · '+editionNames[selected.key]+' '+selected.s);if(dialog)$('.studio-msg',dialog).textContent='已複製經文。'};
-    actions.save=async()=>{
-      const {line,id,s,entries}=selected,d=dialog;
-      const data={ref:id.slice(6),text:s,note:$('#personal-note',d).value.trim(),color:+$('#ink',d).value};
-      await store.save(id,data);entries.set(id,data);line.dataset.color=data.color;d.close();notify('已儲存至我的旅程。');
+    const saveMark=async(color,note)=>{
+      const {id,s,entries}=selected,d=dialog;const data={ref:id.slice(6),text:s,note,color};
+      await store.save(id,data);if(!alive)return;entries.set(id,data);paintMarks(entries);d.close();notify('已儲存至我的旅程。');
     };
+    actions.quickInk=i=>saveMark(+i,selected.entries.get(selected.id)?.note||'');
+    actions.save=()=>saveMark(+$('#ink',dialog).value,$('#personal-note',dialog).value.trim());
     actions.unmark=async()=>{
-      if(!confirm('確定移除這節經文的收藏、劃線及私人筆記？'))return;
-      const {id,entries,line}=selected,d=dialog;await store.drop(id);entries.delete(id);line.dataset.color='';d.close();
+      if(!confirm('確定移除這段經文的收藏、劃線及私人筆記？'))return;
+      const {id,entries}=selected,d=dialog;await store.drop(id);entries.delete(id);paintMarks(entries);d.close();
     };
     actions.art=async()=>{
       const d=dialog;
@@ -384,10 +517,10 @@ export function mountStudio(ctx){
   }
   // Render only canonical chapter text from a validated card reference, never arbitrary HTML.
   for(const p of all('.post-body',main)){
-    const m=p.textContent.match(/^〔Eagles 金句卡 (\w{3})\/(\d{1,3})\/(\d{1,3})\/([\w-]+)\/([0-4])\/([0-2])〕\n/);if(!m)continue;
+    const m=p.textContent.match(/^〔Eagles 金句卡 (\w{3})\/(\d{1,3})\/(\d{1,3}(?:-\d{1,3})?)\/([\w-]+)\/([0-4])\/([0-2])〕\n/);if(!m)continue;
     const [,code,n,v,key,theme,size]=m;
     if(!codes.includes(code)||!Object.hasOwn(editionNames,key)||+n<1||+n>books[code][1])continue;
-    const display=async()=>{const rows=await load(key,code,n,+v,+v);if(!alive)return;const s=rows[0][1],name=shortRef(books,code,n,v);
+    const display=async()=>{const [lo,hi]=v.split('-').map(Number);if(lo<1||(hi&&hi<lo))return;const rows=await load(key,code,n,lo,hi||lo);if(!alive)return;const s=rows.map(([,text])=>text.trim()).join(' ');if(s.length>480)return;const name=shortRef(books,code,n,v);
       if(!p.textContent.includes(name+' · '+editionNames[key]+'\n'+s))return;
       const a=document.createElement('a');a.href=bookLink(code,n,v);a.className='card-link';a.setAttribute('aria-label','閱讀'+name);
       const canvas=document.createElement('canvas');a.append(canvas);await drawCard(canvas,{s,name,key},+theme,+size);if(alive){p.before(a);p.textContent=p.textContent.slice(m[0].length)}};
