@@ -24,6 +24,10 @@ jobs:
       - run: npm test
       - name: Check reader modules and build additional Bible editions
         run: |
+          # Fingerprint reader assets in the Pages output, including nested imports.
+          sed -Ei "s|(studio[.]js[?]v=)[a-zA-Z0-9_-]+|\1r$GITHUB_SHA|g" site/app.js
+          sed -Ei "s@((app[.]js|style[.]css)[?]v=)[a-zA-Z0-9_-]+@\1r$GITHUB_SHA@g" site/index.html
+          node --check site/studio.js
           node --check site/app.js
           node --check site/journey.js
           set -eu
