@@ -384,3 +384,32 @@ dialog::backdrop{background:#172638aa}
   .reader[data-location] .segments button{padding:.4rem .45rem}
   .reader[data-location] .reader-head .button{padding:.55rem .65rem}
 }
+
+/* Bible studio */
+.b-tabs,.b-tools,.studio-links,.studio-head{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+.b-tabs{margin:0 auto 1rem;max-width:760px;background:var(--card);border-radius:16px;border:1px solid var(--line);padding:5px;gap:3px}
+.b-tabs a{flex:1;padding:.65rem .2rem;text-decoration:none;text-align:center;font-weight:650;font-size:.93rem;border-radius:11px;color:var(--muted)}
+.b-tabs a[aria-current],.mood-grid .chip[aria-pressed=true]{background:#223d50;color:#fff8df}
+.studio-hub{margin:1rem auto;padding:1.15rem;overflow-wrap:anywhere}
+.studio-head{justify-content:space-between}.studio-head h2{font-size:1.32rem;margin:0}
+.studio-hub summary{padding:.8rem .1rem;cursor:pointer;color:var(--muted)}
+.studio-hub textarea{display:block;width:100%;margin:.6rem 0}.studio-hub article{padding:.7rem;border-top:1px solid var(--line)}
+.studio-modal{padding:0 1.15rem 1rem;max-height:86dvh;overscroll-behavior:contain;box-shadow:0 20px 80px #0e203844}
+.studio-modal .studio-head{position:sticky;top:0;background:var(--card);padding:.75rem 0;border-bottom:1px solid var(--line);margin-bottom:1rem;z-index:1}
+.studio-modal :is(select,input){width:100%;min-width:0}.studio-modal h3{margin:.85rem 0 .4rem}.studio-msg{color:var(--muted);font-size:.9rem}
+.book-grid,.num-grid,.mood-grid{display:grid;gap:.48rem;grid-template-columns:repeat(3,minmax(0,1fr));margin:.8rem 0}
+.num-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+:is(.book-grid,.num-grid,.mood-grid) .chip{padding:.56rem .1rem;border-radius:12px;margin:0;min-height:44px}
+.mood-grid .chip{padding:1rem .6rem;text-align:left;font-weight:600;background:linear-gradient(120deg,#fce6b5,#fff3d6);color:#28394d;border:none}
+.mood-grid .chip:nth-child(3n+2){background:#dbeee7}.mood-grid .chip:nth-child(3n){background:#e2e9fa}
+.mood-grid .chip[aria-pressed=true]{outline:3px solid var(--gold);color:#172e44}
+#reflection blockquote,.studio-modal blockquote{margin:1rem 0;padding:.3rem 1rem;border-inline-start:3px solid var(--gold);font:1.15rem/1.8 var(--serif)}
+.b-hit{display:block;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding:.95rem .2rem;line-height:1.6}.b-hit:hover{color:var(--gold)}
+.artbox canvas,.card-link canvas{display:block;width:auto;height:auto;max-height:42vh;max-width:100%;margin:1rem auto;border-radius:14px;box-shadow:0 6px 24px #14263726}
+.card-link canvas{max-height:460px}.artbox{border-bottom:1px dashed var(--line);padding-bottom:1rem}
+.b-tools{margin:.6rem 0}.b-tools .chip{margin:0;padding:.5rem .7rem}.b-tools .chip:first-child{background:#f8db91;color:#192c40}
+.reader[data-location] .verses p[role=button]{cursor:pointer}.verses p.now-reading{outline:2px solid var(--gold);outline-offset:4px}
+.stop-audio:not([hidden]){position:fixed;bottom:calc(82px + env(safe-area-inset-bottom));right:1rem;background:#173952;color:white;z-index:6}
+.quiet-read :is(header,footer,#notice),.quiet-read #main>:not(.reader,dialog,.stop-audio),.quiet-read .reader>:not(.paper),.quiet-read .paper>:not(.reader-title,.verses,.b-tools),.quiet-read .b-tools>:not([data-tool=quiet]),.quiet-read .reader-title :is(.bird,.eyebrow){display:none!important}
+.quiet-read .paper{border:none;box-shadow:none}.quiet-read .b-tools{position:sticky;top:.5rem;justify-content:end;z-index:2;pointer-events:none}.quiet-read .b-tools button{pointer-events:auto}
+@media(max-width:540px){.b-tabs a{font-size:.81rem}.mood-grid{grid-template-columns:1fr 1fr}.mood-grid .chip{font-size:.86rem}.mood-grid .chip:last-child{grid-column:1/-1}.num-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.studio-modal{padding-inline:.85rem}.book-grid .chip{font-size:.8rem}.b-tools{gap:.35rem}.b-tools .chip{font-size:.81rem;padding:.45rem .65rem}}
