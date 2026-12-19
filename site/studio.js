@@ -229,6 +229,17 @@ export function mountStudio(ctx){
     };
   }
   if(page==='account'&&uid){
+    // Legacy collection labels colours as verse categories. Distinguish private prayer status.
+    const clarify=()=>{
+      for(const label of all('.private .notebook article small',main)){
+        if(label.textContent.startsWith('私人禱告 · ')){
+          const next=label.textContent.replace(' · 成長 ',' · 已蒙應允 ').replace(' · 應許 ',' · 禱告中 ');
+          if(next!==label.textContent)label.textContent=next;
+        }
+      }
+    };
+    const journalObserver=new MutationObserver(clarify);journalObserver.observe(main,{childList:true,subtree:true});
+    listeners.signal.addEventListener('abort',()=>journalObserver.disconnect());clarify();
     const area=document.createElement('section');area.className='panel studio-hub';
     main.querySelector('.studio-hub').after(area);
     const paint=async()=>{
