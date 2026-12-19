@@ -45,6 +45,11 @@ export function mountStudio(ctx){
   const readings=(rows,max=8)=>rows.slice(0,max).map(x=>'<a class="chip" href="'+bookLink(x.code,x.n)+'">'+esc(shortRef(books,x.code,x.n))+'</a>').join('');
   const popular=()=>{const counts=new Map();for(const x of log)counts.set(x.code,(counts.get(x.code)||0)+x.visits);return [...counts].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([code])=>button('choose',books[code][0],code)).join('')};
   const actions={};
+  actions.clearRecent=()=>{
+    if(!confirm('清除這部裝置的閱讀歷史及續讀位置？不會影響私人手帳或計劃進度。'))return;
+    log=[];put(historyKey,log);localStorage.removeItem('eagles-bible-last:'+scope);
+    dialog?.close();notify('已清除本機閱讀歷史。');
+  };
   const journal=uid&&store&&['read','bible','account'].includes(page)?store.mine().then(entries=>new Map(entries.map(e=>[e.id,e]))).catch(()=>null):Promise.resolve(null);
   const show=(name,body)=>{
     dialog?.close();dialog?.remove();seq++;
@@ -98,8 +103,9 @@ export function mountStudio(ctx){
   actions.pick=()=>{
     const d=show('選擇書卷','<input aria-label="尋找書卷" placeholder="書卷名稱、英文或簡稱"><div id="book-list"></div>');
     const display=()=>{const word=standard($('input',d).value);
-      $('#book-list',d).innerHTML=(!word&&log.length?'<h3>最近閱讀</h3><div class="studio-links">'+readings(log,4)+'</div><h3>常用書卷</h3>'+popular():'')+
+      $('#book-list',d).innerHTML=(!word&&log.length?'<h3>最近閱讀</h3><div class="studio-links">'+readings(log,4)+'</div>'+button('clearRecent','清除本機閱讀歷史')+'<h3>常用書卷</h3>'+popular():'')+
         ['舊約','新約'].map((label,i)=>'<h3>'+label+'</h3><div class="book-grid">'+codes.map((c,j)=>(j<39)===(i===0)&&names[j].some(t=>t.includes(word))?button('choose',books[c][0],c):'').join('')+'</div>').join('')};
+    $('#book-list',d).onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();d.close();go(a.hash.slice(1))}};
     $('input',d).oninput=display;display();
   };
   actions.choose=code=>show(books[code][0]+' · 選章',button('pick','← 書卷')+'<div class="num-grid">'+Array.from({length:books[code][1]},(_,i)=>button('chooseChapter',i+1,code+'/'+(i+1))).join('')+'</div>');
@@ -120,7 +126,7 @@ export function mountStudio(ctx){
     let hits=[],missed=0;
     const draw=()=>{out.innerHTML=hits.slice(0,80).map(([c,n,v,s])=>'<a class="b-hit" href="'+bookLink(c,n,v)+'"><strong>'+shortRef(books,c,n,v)+'</strong> '+esc(s)+'</a>').join('')+(hits.length>80?button('more','顯示更多'):'')};
     actions.more=()=>{hits=hits.slice(80);draw();d.scrollTop=0};
-    out.onclick=e=>{if(e.target.closest('a'))d.close()};
+    out.onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();d.close();ctx.openResult(key,a.hash.slice(1))}};
     if(idx>=0){
       const c=codes[idx],n=+match[2],v=match[3];if(n<1||n>books[c][1]){status.textContent='請核對章數。';return}
       const rows=await load(key,c,n);if(token!==seq)return;
@@ -136,7 +142,7 @@ export function mountStudio(ctx){
       }
     }
     status.textContent='找到 '+hits.length+' 節'+(missed?' · '+missed+' 卷未能載入，請重試':'')+'。按經節會以該譯本開啟。';
-    out.onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();d.close();ctx.openResult(key,a.hash.slice(1))}};draw();
+    draw();
   };
   if(lines.length){
     const tools=document.createElement('div');tools.className='b-tools';
@@ -274,7 +280,7 @@ async function drawCard(canvas,{s,name,key},theme,size){
   g.font='bold 25px Georgia';g.fillText('E A G L E S    /    D A I L Y   W O R D',540,theme===2?285:132);
   const top=theme===2?335:187,bottom=H-(theme===0?340:theme===4?180:300),space=bottom-top;
   let font=H===1080?60:76,rows;
-  const words=s.match(/[a-zA-Z0-9’'’-]+\s*|[^\s]\s*/gu)||[];
+  const words=s.match(/[a-zA-Z0-9’'-]+\s*|[^\s]\s*/gu)||[];
   do{
     g.font='600 '+font+'px Georgia,"Songti TC",serif';rows=[];let row='';
     for(const word of words){if(row&&g.measureText(row+word).width>845&&!/^[，。！？；、」』,.:!?]/.test(word)){rows.push(row.trim());row=''}row+=word}
