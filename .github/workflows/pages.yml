@@ -22,6 +22,42 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - name: Check reader modules and build additional Bible editions
+        run: |
+          node --check site/app.js
+          node --check site/journey.js
+          set -eu
+          for edition in cmncbt engbsb eng-asv; do
+            curl --fail --silent --show-error --location --proto '=https' --retry 3 --max-time 90 "https://ebible.org/Scriptures/${edition}_vpl.zip" -o "$RUNNER_TEMP/$edition.zip"
+          done
+          python3 - <<'PY'
+          import json, os, re, zipfile
+          from pathlib import Path
+          root = Path('site/assets/bible')
+          books = json.loads((root / 'books.json').read_text())
+          aliases = dict(zip('SOL EZE JOE NAH MAR JOH PHI JAM 1JO 2JO 3JO'.split(),
+                             'SNG EZK JOL NAM MRK JHN PHP JAS 1JN 2JN 3JN'.split()))
+          for edition in ['cmncbt', 'engbsb', 'eng-asv']:
+              with zipfile.ZipFile(Path(os.environ['RUNNER_TEMP']) / (edition+'.zip')) as archive:
+                  data = archive.read(edition+'_vpl.txt').decode('utf-8-sig')
+              out = root / edition
+              out.mkdir(exist_ok=True)
+              corpus = {code:{} for code in books}
+              for line in data.splitlines():
+                  row = re.fullmatch(r'(\w{3}) (\d+):([^ ]+) (.*)', line)
+                  if not row:
+                      continue
+                  code, chapter, verse, body = row.groups()
+                  code = aliases.get(code, code)
+                  if code in corpus:
+                      corpus[code].setdefault(chapter, []).append([verse, body])
+              for code, chapters in corpus.items():
+                  assert set(chapters) == {str(n+1) for n in range(books[code][1])}, (edition,code,len(chapters))
+                  assert all(any(s.strip() for _,s in rows) for rows in chapters.values()), (edition,code)
+                  (out / (code+'.json')).write_text(json.dumps(chapters,ensure_ascii=False,separators=(',',':')))
+              print(edition, len(corpus), 'books', sum(map(len,corpus.values())), 'chapters')
+          (root / 'cmncbt' / 'LICENSE.txt').write_text("Biblica® 聖經，當代譯本™開放資源\n版權所有©1979, 2005, 2007, 2012, 2023 Biblica, Inc.\nBiblica® Open Chinese Contemporary Bible™ (Traditional Script)\nCopyright © 1979, 2005, 2007, 2012, 2023 by Biblica, Inc.\n「Biblica」是國際聖經協會在美國專利和商標局註冊的商標。獲得授權使用。\n“Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission.\n原作品屬於國際聖經協會，可於 www.biblica.com 及 open.bible 免費使用。\nhttps://ebible.org/details.php?id=cmncbt\n純經文 VPL 轉成逐卷 JSON，保留原文及節號，不含小標和腳註。經文按 CC BY-SA 4.0 同樣分享。\nhttps://creativecommons.org/licenses/by-sa/4.0/")
+          PY
       - name: Build home screen icons
         run: |
           if ! command -v convert >/dev/null; then
