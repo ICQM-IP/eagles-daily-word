@@ -1,8 +1,7 @@
 import {tabs, topicPage, mountStudio, resetStudio, editionButton} from './studio.js?v=50';
 import {camp} from './camp.js?v=42';
-import {celebrate} from './student.js?v=44';
 import {adventure} from './adventure.js';
-import {start,enhance,mission,finale,editor,planExtras,remind} from './journey.js?v=45';
+import {start,enhance,mission,finale,editor,planExtras,remind} from './journey.js?v=72';
 import {demoStore} from './store.js';
 start();
 import {firebaseConfig} from './config.js';
@@ -308,6 +307,58 @@ async function nest(plan) {
     ${teacher ? '' : `<p class="nest-progress"><strong>已讀 ${count}／${total} 章</strong><span>${stages[stage][0]}</span></p>${meter(count,total,escape(member.nickname) + '的閱讀進度')}`}</article>`;
   }).join('') || '<p class="muted">此階段暫未有隊員。</p>'}</div>`;
 }
+
+// Drafts stay in the local browser, separated by signed-in account and lesson or thread.
+function draftKey(form,uid){
+  const {parent,plan,day}=form.dataset;
+  return 'eagles-wall-draft:'+JSON.stringify([api.demo?'demo':'live',uid,parent?'reply':'post',parent||plan,parent?'':day]);
+}
+function restoreWriters(uid){
+  for(const form of main.querySelectorAll('form.writer')){
+    const key=draftKey(form,uid),field=form.querySelector('textarea');
+    const info=document.createElement('div');info.className='draft-info';
+    info.innerHTML='<span></span> <button type="button" class="text-button" hidden>清除草稿</button>';
+    field.closest('label').after(info);
+    const discard=info.querySelector('button'),status=info.querySelector('span');
+    const message=text=>{status.textContent=text;discard.hidden=!field.value};
+    const save=()=>{
+      if(user?.uid!==uid||!form.isConnected)return;
+      try{
+        if(field.value.trim())local.setItem(key,JSON.stringify({body:field.value,at:Date.now()}));else local.removeItem(key);
+        message(field.value.trim()?'草稿已存於本機 · 尚未發佈':'');
+      }catch{message('未能儲存本機草稿，請先複製內容。')}
+    };
+    try{
+      const old=JSON.parse(local.getItem(key)||'null');
+      if(!field.value&&typeof old?.body==='string'&&old.body.length<=1800){field.value=old.body;message('已恢復本機草稿 · 尚未發佈')}
+      else if(field.value)save();
+    }catch{message('未能讀取本機草稿。')}
+    field.addEventListener('input',save);field.addEventListener('focus',()=>{if(field.value)save()});
+    discard.onclick=()=>{if(confirm('清除這份尚未發佈的草稿？')){field.value='';save();field.focus()}};
+  }
+}
+function finishReading(plan,index,count,catchUp){
+  const total=plan.days.length,stage=stageIndex(count,total),done=count===total;
+  let next=count+1;while(next<=total&&stageIndex(next,total)===stage)next++;
+  const remaining=next<=total?'再完成 '+(next-count)+' 課，小鷹就會進入下一個成長階段。':'每次親近神，都是成長的一步。';
+  const dialog=document.createElement('dialog');dialog.className='flight-finish';dialog.setAttribute('aria-labelledby','finish-title');
+  const heading=done?'完成整個計劃，展翅高飛！':catchUp?'歡迎回來，補讀完成！':'今天又向前飛了一步！';
+  const options=[['verse','☆ 收藏本章金句'],['note','寫下私人感想'],['share','與隊友分享'],['home','返回首頁']];
+  dialog.innerHTML='<img src="./assets/growth-'+stage+'.png" alt="小鷹成長階段 '+(stage+1)+'"><p class="eyebrow">'+escape(chapterName(plan.days[index]))+' · 已報到</p><h2 id="finish-title">'+heading+'</h2><p>已完成 '+count+' / '+total+' 課</p><progress aria-label="計劃進度" value="'+count+'" max="'+total+'"></progress><p>'+remaining+'</p><small>反思及分享由你選擇，不影響報到。</small><div class="stack">'+options.map(([key,label])=>'<button type="button" class="button '+(key==='verse'?'gold':'secondary')+'" data-after="'+key+'">'+label+'</button>').join('')+'</div><button class="text-button" data-after="stay">留在本章</button>';
+  main.append(dialog);dialog.onclose=()=>dialog.remove();
+  dialog.onclick=e=>{
+    const key=e.target.closest('[data-after]')?.dataset.after;if(!key)return;
+    if(key==='home'){dialog.close();recentlyFinished=done;void goto('home');return}
+    if(key==='stay'){dialog.close();return}
+    const target=main.querySelector({verse:'.verses [data-verse]',note:'#thought',share:'#post-form textarea'}[key]);
+    if(!target||target.disabled){notify('暫時未能開啟，報到已儲存。',true);dialog.close();return}
+    dialog.close();target.focus({preventScroll:true});target.scrollIntoView({block:'center'});
+    if(key==='verse')notify('輕按想收藏的經文，或用「多節選取」收藏一段。');
+    if(key==='share')notify('請檢查草稿，按送出才會發佈給隊友。');
+  };
+  dialog.showModal();
+}
+
 function writer(parent = '', plan, index) {
   return `<form ${parent ? '' : 'id="post-form"'} class="stack writer" data-parent="${escape(parent)}" data-plan="${escape(plan?.id)}" data-day="${index ?? ''}">
   <label>${parent ? '回覆' : '寫下分享'}<textarea name="body" maxlength="1800" rows="${parent ? 2 : 3}" required></textarea></label>
@@ -347,6 +398,10 @@ async function wall(plan, index) {
       }
     }));
   }
+  const isToday=post=>{
+    const item=plan||plansById.get(post.planId),i=post.dayIndex;
+    return item&&!item.archived&&Number.isInteger(i)&&i>=0&&i<item.days.length&&dateKey(dayDate(item,i))===dateKey(now);
+  };
   const discussion = (post) => {
     if (post.status !== 'approved') return '';
     const replies = repliesByPost.get(post.id);
@@ -357,12 +412,13 @@ async function wall(plan, index) {
     if (!replies) return toggle + '<p class="muted">暫時未能載入回覆，請重新整理頁面。</p>';
     const older = !plan && replies.length > 5 ? replies.slice(0,-5) : [];
     const recent = plan ? replies : replies.slice(-5);
+    const quote='<div class="reply-quote"><strong>回覆 '+escape(members.get(post.uid)??'隊員')+'</strong><p>'+escape(post.body)+'</p></div>';
     const history = older.length ? `<details><summary>展開較早的 ${older.length} 個回覆</summary>${renderReplies(older)}</details>` : '';
-    return toggle + '<div class="replies">' + history + renderReplies(recent) + writer(post.id) + '</div>';
+    return toggle + '<div class="replies">' + history + renderReplies(recent) + quote + writer(post.id) + '</div>';
   };
   const heading = plan ? '<h2>本章留言</h2><p class="muted">Day ' + (index+1) + ' · ' + escape(chapterName(plan.days[index])) + '</p>' : illustratedTitle('Eagles 分享牆','每日經文下面可發表留言，這裡集中顯示所有分享。','letter');
   return '<section class="chapter-discussion" aria-label="留言版">' + heading + '<div class="wall' + (plan ? '' : ' sharing-wall') + '"><section class="panel">' + (plan ? writer('',plan,index) : link('read','前往每日經文留言')) + '</section>' +
-    posts.sort((a,b) => b.createdAt-a.createdAt).map(post => '<article class="panel post" data-post="'+escape(post.id)+'" data-author="'+escape(post.uid)+'" data-ref="'+escape((plan||plansById.get(post.planId))?.days[post.dayIndex])+'">' + note(post,members,false,plan ? '' : postReadingLabel(post,plansById,now)) + deleteButton(post) +
+    posts.sort((a,b) => b.createdAt-a.createdAt).map(post => '<article class="panel post" data-today="'+(isToday(post)?'1':'0')+'" data-post="'+escape(post.id)+'" data-author="'+escape(post.uid)+'" data-ref="'+escape((plan||plansById.get(post.planId))?.days[post.dayIndex])+'">' + note(post,members,false,plan ? '' : postReadingLabel(post,plansById,now)) + deleteButton(post) +
       discussion(post) + '</article>').join('') +
     (posts.length ? '' : '<p class="muted">暫時未有分享，歡迎留下你的讀經感想。</p>') + '</div></section>';
 }
@@ -539,6 +595,10 @@ async function render({focus=false,readerDraft} = {}) {
       store:api.demo?demoStore(user.uid,api.now):api.journey(user.uid,true)});
     const postInput=main.querySelector('#post-form textarea');
     if(current==='read'&&readerDraft?.post&&postInput)postInput.value=readerDraft.post;
+    if(profile?.active){
+      restoreWriters(user.uid);
+      if(current!=='wall'&&Number(sessionStorage.getItem('eagles-unread:'+user.uid))>0)header.querySelector('nav a[href="#wall"]')?.insertAdjacentHTML('beforeend','<span class="reply-dot" aria-label="有未讀回覆"></span>');
+    }
     void enhance({editions:versions,readerDraft,api,books,uid:profile?.active?user?.uid:null,current,teacher,plan:chosen,now:api.now(),lang,
       index:current==='read'?selectedChapter:chosen?todayIndex(chosen,api.now()):0,
       store:user?(api.demo?demoStore(user.uid,api.now):api.journey(user.uid,teacher)):null,
@@ -563,7 +623,7 @@ async function render({focus=false,readerDraft} = {}) {
         }
         if(!input)throw Error('未能開啟留言欄。');
         if(input.value&&!confirm('取代目前的分享草稿？'))return;
-        input.value=text;input.focus();input.scrollIntoView({block:'center'});notify('已放入分享草稿，尚未發佈。請保留金句卡首行代碼。');
+        input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();input.scrollIntoView({block:'center'});notify('已放入分享草稿，尚未發佈。請保留金句卡首行代碼。');
       };
       try{mountStudio({main,page:current,books,uid,versions,lang,load:loadEdition,corpus:scriptureBook,
         store:uid?(api.demo?demoStore(uid,api.now):api.journey(uid,teacher)):null,
@@ -684,16 +744,15 @@ async function clickAction(control) {
       if (profile.role === 'teacher') throw Error('老師瀏覽模式不記錄學生報到。');
       const plan = activePlan();
       if (!readable(plan,+id,api.now())) throw Error('此章尚未開放。');
+      const uid=user.uid,origin=epoch;
       await api.check(plan,+id);
-      const checks = await api.checks(plan.id,user.uid);
-      if (checks.length === plan.days.length) {
-        recentlyFinished = true;
-        await goto('home');
-        notify('你已完成整個讀經計劃。展翅時刻到了！');
-      } else {
-        await render();
+      if(epoch!==origin||uid!==user?.uid||route()!=='read')return;
+      const checks=await api.checks(plan.id,uid);
+      if(epoch!==origin||uid!==user?.uid||route()!=='read')return;
+      await render({readerDraft:captureReader()});
+      if(uid===user?.uid&&route()==='read'&&selectedChapter===+id&&activePlan()?.id===plan.id&&main.querySelector('.reading-actions .complete')){
+        finishReading(plan,+id,checks.length,dateKey(api.now())!==dateKey(dayDate(plan,+id)));
       }
-      celebrate(checks.length,plan.days.length,dateKey(api.now())!==dateKey(dayDate(plan,+id)));
       break;
     }
     case 'thread':
@@ -833,7 +892,10 @@ document.addEventListener('submit',(event) => {
     } else if (form.classList.contains('writer')) {
       if (!get('body')) throw Error('請輸入分享內容。');
       const context = form.dataset.plan ? {planId:form.dataset.plan,dayIndex:Number(form.dataset.day)} : undefined;
+      const key=draftKey(form,user.uid),field=form.querySelector('textarea'),sent=field.value;
       await api.post(get('body'),form.dataset.parent || undefined,context);
+      try{if(JSON.parse(local.getItem(key)||'null')?.body===sent)local.removeItem(key)}catch{}
+      if(field.value===sent)field.value='';
       confirmation = '已發佈。';
     } else if (form.id === 'member-add' || form.dataset.uid || form.dataset.invite) {
       if (!profile?.active || profile.role !== 'teacher') return;
