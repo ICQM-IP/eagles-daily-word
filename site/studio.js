@@ -75,6 +75,10 @@ const colours=['黃 · 應許','綠 · 成長','藍 · 禱告','粉紅 · 愛','
 const styles=['小鷹同行','山谷日出','星空十架','森林晨光','復古手帳'];
 const sizes=['限時動態 9:16','正方形 1:1','手機桌布 9:19.5'];
 const editionNames={zh:'新標點和合本',cmncbt:'當代譯本 · OCCB',en:'WEB',engbsb:'BSB','eng-asv':'ASV'};
+const fullNames={zh:'新標點和合本',cmncbt:'當代譯本（開放版）',en:'WEB · World English Bible Classic',engbsb:'BSB · Berean Standard Bible','eng-asv':'ASV · American Standard Version'};
+export function editionButton(key){
+  return '<button type="button" class="chip" data-tool="versions" data-v="'+esc(key)+'" aria-haspopup="dialog">譯本 · '+esc(editionNames[key])+' ▾</button>';
+}
 const bookLink=(code,n,v='')=>'#bible/'+code+'/'+n+(v?'/'+encodeURIComponent(v):'');
 const shortRef=(books,code,n,v)=>books[code][0]+' '+n+(v?':'+v:' 章');
 export const topicPage=()=>'<section class="reader panel paper"><p class="eyebrow">SOARING EAGLES · REFLECTION</p><h1>此刻的我</h1><p>揀一個主題，從五段經文中選一段，安靜讀一讀。</p><div class="mood-grid">'+topics.map(([icon,name],i)=>button('mood',icon+'　'+name,i)).join('')+'</div><p class="muted">選擇只在這裏顯示，不會加入歷史或通知其他人。</p><div id="reflection"></div></section>';
@@ -120,6 +124,29 @@ export function mountStudio(ctx){
     try{await fn(el.dataset.v,el)}catch(e){if(dialog) $('.studio-msg',dialog).textContent=e.message;else report(e)}finally{el.disabled=false}
   });
   stop=()=>{alive=false;seq++;listeners.abort();audioStop();dialog?.remove();document.body.classList.remove('quiet-read')};
+  let topicEdition;
+  actions.versions=(current,trigger)=>{
+    const search=!!trigger.closest('dialog');
+    const picker=document.createElement('dialog');
+    picker.className='studio-modal';picker.setAttribute('aria-label','選擇譯本');
+    const group=(heading,keys)=>'<h3>'+heading+'</h3><div class="stack">'+keys.map(key=>'<button type="button" class="button'+(current===key?'':' secondary')+'" data-version="'+key+'" aria-pressed="'+(current===key)+'">'+(key===current?'✓ ':'')+esc(fullNames[key])+'</button>').join('')+'</div>';
+    picker.innerHTML='<div class="studio-head"><h2>選擇譯本</h2><button type="button" class="chip" data-dismiss>關閉</button></div>'+group('繁體中文',['zh','cmncbt'])+group('English',['en','engbsb','eng-asv'])+'<p class="muted">'+(search?'開啟搜尋結果後會記住該譯本。':'這個瀏覽器會記住你的選擇，並分別保留中、英文偏好。')+'</p>';
+    main.append(picker);
+    picker.onclose=()=>{picker.remove();if(trigger.isConnected)trigger.focus({preventScroll:true})};
+    picker.onclick=e=>{
+      if(e.target.closest('[data-dismiss]')){picker.close();return}
+      const key=e.target.closest('[data-version]')?.dataset.version;
+      if(!Object.hasOwn(fullNames,key))return;
+      picker.close();if(key===current)return;
+      trigger.dataset.v=key;trigger.textContent='譯本 · '+editionNames[key]+' ▾';
+      if(search){
+        const d=trigger.closest('dialog');seq++;$('#results',d).replaceChildren();$('#found',d).textContent='';$('input',d).focus();return;
+      }
+      if(topicEdition){topicEdition(key);return}
+      ctx.changeEdition(key);
+    };
+    picker.showModal();
+  };
   if(page==='topics'){
     const out=$('#reflection',main);
     let active=0, pos=0, edition=versions[lang];
@@ -157,11 +184,16 @@ export function mountStudio(ctx){
       all('[data-tool=mood]',main).forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
       out.innerHTML='<hr><div class="studio-head"><h2 tabindex="-1" id="topic-title">'+esc(icon+' '+name)+'</h2><span class="badge" id="topic-counter"></span></div>'+
         '<div class="stack"><label>選擇經文<select id="topic-passage">'+options(rows.map(r=>r[0]+' · '+refLabel(r)))+'</select></label>'+
-        '<label>譯本<select id="topic-version">'+Object.entries(editionNames).map(([k,v])=>'<option value="'+k+'" '+(edition===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label></div>'+
+        '</div><div class="row">'+editionButton(edition)+'</div>'+
         '<div class="reading-actions"><button type="button" class="button secondary" id="topic-prev">← 上一段</button>'+button('backTopics','換主題')+'<button type="button" class="button secondary" id="topic-next">下一段 →</button></div>'+
         '<div id="topic-text" aria-live="polite"></div>';
       $('#topic-passage',out).onchange=e=>readPassage(+e.target.value);
-      $('#topic-version',out).onchange=e=>{edition=e.target.value;void readPassage(pos)};
+      topicEdition=key=>{
+        edition=key;
+        if(ctx.rememberEdition)ctx.rememberEdition(key);
+        else{const language=['zh','cmncbt'].includes(key)?'zh':'en';localStorage.setItem('eagles-lang',language);localStorage.setItem('eagles-edition-'+language,key)}
+        void readPassage(pos);
+      };
       $('#topic-prev',out).onclick=()=>readPassage(pos-1);
       $('#topic-next',out).onclick=()=>readPassage(pos+1);
       return readPassage(0,true);
@@ -212,11 +244,11 @@ export function mountStudio(ctx){
   };
   actions.whole=value=>jump(...value.split('/'));
   actions.find=()=>{
-    const d=show('搜尋聖經','<label>經文或出處<input type="search" maxlength="100" placeholder="信心、約3:16、John 3:16"></label><label>譯本<select>'+Object.entries(editionNames).map(([k,v])=>'<option value="'+k+'" '+(k===versions[lang]?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+button('search','搜尋')+'<p aria-live="polite" id="found"></p><div id="results"></div>');
+    const d=show('搜尋聖經','<label>經文或出處<input type="search" maxlength="100" placeholder="信心、約3:16、John 3:16"></label>'+editionButton(versions[lang])+button('search','搜尋')+'<p aria-live="polite" id="found"></p><div id="results"></div>');
     const input=$('input',d);input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('[data-tool=search]',d).click()}};input.focus();
   };
   actions.search=async()=>{
-    const d=dialog, token=++seq, raw=$('input',d).value.trim(), q=standard(raw),key=$('select',d).value,status=$('#found',d),out=$('#results',d);
+    const d=dialog, token=++seq, raw=$('input',d).value.trim(), q=standard(raw),key=$('[data-tool=versions]',d).dataset.v,status=$('#found',d),out=$('#results',d);
     out.innerHTML='';if(!q){status.textContent='請先輸入關鍵字或出處。';return}
     const match=q.match(/^(.+?)(\d+)(?::(\d+))?$/),idx=match?names.findIndex(a=>a.includes(match[1])):-1;
     let hits=[],missed=0;
