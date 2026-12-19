@@ -81,7 +81,7 @@ function loginView() {
   <form class="panel login stack" id="login-form"><h2>隊員登入</h2><p class="muted">使用老師登記的學校電郵。首次加入請輸入學校電郵，設定密碼後按「首次加入」。</p>
   <label>電郵<input name="email" type="email" autocomplete="username" required></label>
   <label>密碼<input name="password" type="password" autocomplete="current-password" required></label>
-  ${button('登入')}<button type="submit" class="button secondary" name="register" value="yes">首次加入</button><button type="button" class="text-button" data-action="reset">忘記密碼</button></form></section>`;
+  ${button('登入')}<button type="submit" class="button secondary" name="register" value="yes">首次加入</button><button type="button" class="text-button" data-action="reset">忘記密碼</button>${bibleEntry()}</form></section>`;
 }
 function privacyView() {
   return '<section class="panel"><h2>我的旅程與代禱</h2><p>私人手帳只供本人透過網站查看。資料庫管理員有管理權限。提交審核嘅代禱可由老師閱讀，批准後會向全隊公開。隊內反應會記錄帳戶識別碼。請勿填寫敏感資料。</p></section>' + title('私隱與經文來源') + `<section class="panel prose"><h2>隊內可見資料</h2>
@@ -154,7 +154,7 @@ function editionPicker(language) {
       '<option value="'+key+'"'+(key===editions[language]?' selected':'')+'>'+escape(name)+'</option>').join('')+'</select></label>';
 }
 function captureReader() {
-  return {dual:!!main.querySelector('.verses[data-dual]'),
+  return {opened:!!main.querySelector('.reader details[open]'),dual:!!main.querySelector('.verses[data-dual]'),
     thought:main.querySelector('#thought[data-ready]')?.value,
     post:main.querySelector('#post-form textarea')?.value};
 }
@@ -169,6 +169,84 @@ async function loadEdition(key, book, num, lo, hi) {
   if(!rows.length)throw Error('這個譯本未有指定經節。');
   return rows;
 }
+
+// The free reader uses public Bible assets only. Its location is separate from the plan.
+const bibleKey = () => 'eagles-bible-last:' + (user?.uid || 'guest');
+const parallelKey = () => 'eagles-bible-parallel:' + (user?.uid || 'guest');
+function biblePlace(path) {
+  const [book,n] = (path || '').split('/');
+  return Object.hasOwn(books,book) && Number.isInteger(+n) && +n>=1 && +n<=books[book][1]
+    ? [book,+n] : null;
+}
+function lastPlace() {
+  return biblePlace(local.getItem(bibleKey())) || ['JHN',1];
+}
+function biblePager(book,n) {
+  const codes=Object.keys(books), index=codes.indexOf(book);
+  const prev=codes[index-1], next=codes[index+1];
+  const back=n>1?[book,n-1]:prev?[prev,books[prev][1]]:null;
+  const forward=n<books[book][1]?[book,n+1]:next?[next,1]:null;
+  const step=(p,label)=>p?link('bible/'+p.join('/'),label,'button secondary'):'<span></span>';
+  return '<div class="reader-head">'+step(back,'← 上一章')+'<span>'+n+' / '+books[book][1]+'</span>'+step(forward,'下一章 →')+'</div>';
+}
+function bibleEntry() {
+  const last=biblePlace(local.getItem(bibleKey()));
+  return link('bible','自由讀經'+(last?' · '+escape(chapterName(last.join(' '))):'')+' →','button secondary');
+}
+async function freeBible(versions) {
+  const [book,n]=biblePlace(location.hash.slice(7))||lastPlace();
+  const primary=lang, other=primary==='zh'?'en':'zh';
+  const parallel=local.getItem(parallelKey())==='1';
+  const codes=Object.keys(books);
+  const group=(label,items)=>'<optgroup label="'+label+'">'+items.map(code=>
+    '<option value="'+code+'" '+(code===book?'selected':'')+'>'+escape(books[code][0])+' · '+code+'</option>').join('')+'</optgroup>';
+  const chapters=Array.from({length:books[book][1]},(_,i)=>'<option value="'+(i+1)+'" '+(n===i+1?'selected':'')+'>'+(i+1)+'</option>').join('');
+  let warning='';
+  async function load(language){
+    try{return await loadEdition(versions[language],book,n)}
+    catch(err){
+      if(versions[language]===language)throw err;
+      versions[language]=language;
+      warning+='<p role="status">所選譯本暫時未能載入，現顯示'+translations[language][language]+'。</p>';
+      return loadEdition(language,book,n);
+    }
+  }
+  const first=new Map(await load(primary));
+  let second=null;
+  if(parallel){
+    try{second=new Map(await load(other))}
+    catch{warning+='<p role="status">未能載入對照經文，請稍後重試。</p>'}
+  }
+  const numbers=[...new Set([...first.keys(),...(second?.keys()||[])])].sort((a,b)=>parseInt(a,10)-parseInt(b,10));
+  const body=numbers.map(v=>'<p data-verse="'+escape(v)+'" tabindex="-1"><sup>'+escape(v)+'</sup> <span>'+escape(first.get(v)||'—')+'</span>'+
+    (second?'<span class="parallel" lang="'+(other==='en'?'en':'zh-Hant')+'">'+escape(second.get(v)||'—')+'</span>':'')+'</p>').join('');
+  const jump=numbers.map(v=>'<option value="'+escape(v)+'">'+escape(v)+'</option>').join('');
+  const bookName=escape(chapterName(book+' '+n));
+  const label=language=>translations[language][versions[language]];
+  return `<section class="reader" data-location="${book}/${n}">
+    <div class="reader-head">${link('home',profile?.active?'← 返回首頁':'← 隊員登入','text-button')}<span>自由讀經 · 不計入報到</span></div>
+    <div class="panel paper">
+      <div class="reader-title"><div><p class="eyebrow">自由讀經 · BIBLE</p><h1>${bookName}</h1></div>${canvas(3,'peek')}</div>
+      <div class="sequence-fields">
+        <label>書卷<select id="bible-book">${group('舊約',codes.slice(0,39))}${group('新約',codes.slice(39))}</select></label>
+        <label>章<select id="bible-chapter">${chapters}</select></label>
+        <label>節<select id="bible-verse"><option value="">跳至</option>${jump}</select></label>
+      </div>
+      <details><summary class="chip">譯本 · ${label('zh').split('（')[0]} ＋ ${label('en').split(' · ')[0]} ▾</summary>
+        <div class="stack">${editionPicker('zh')}${editionPicker('en')}</div></details>
+      <div class="row"><button class="chip" data-action="bible-dual" aria-pressed="${parallel}">${parallel?'✓ 中英對照':'中英對照'}</button>
+        <button class="chip" data-action="bible-night">切換深淺色</button></div>
+      ${warning}${biblePager(book,n)}
+      <div class="reader-tools"><div class="segments" aria-label="經文語言"><button data-action="language" data-id="zh" aria-pressed="${lang==='zh'}">繁體中文</button><button data-action="language" data-id="en" aria-pressed="${lang==='en'}">English</button></div>
+    <div class="segments"><button aria-label="縮小字體" data-action="font" data-id="down">A−</button><button aria-label="放大字體" data-action="font" data-id="up">A+</button></div></div>
+
+      <div lang="${primary==='en'?'en':'zh-Hant'}" class="verses font-${font}">${body}</div>
+      <p class="muted"><small>${label(primary)}${second?' · '+label(other):''} · <a href="#privacy">經文來源及授權</a></small></p>
+      ${biblePager(book,n)}
+      <div class="row"><button class="chip" data-action="bible-top">↑ 選擇章節</button>${link('home','返回首頁','text-button')}</div>
+    </div></section>`;
+}
+
 async function reading(plan, checks, now, versions) {
   const done = new Set(checks.map((record) => record.index));
   if (selectedChapter == null) selectedChapter = todayIndex(plan,now);
@@ -404,6 +482,7 @@ async function render({focus=false,readerDraft} = {}) {
   try {
     let html, picker = '';
     if (current === 'privacy') html = privacyView();
+    else if (current === 'bible') html = await freeBible(versions);
     else if (!user) html = loginView();
     else if (!profile?.active) html = title('帳戶尚未開通','請聯絡帶隊老師開通或恢復帳戶。') +
       '<button class="button" data-action="logout">登出</button>';
@@ -436,7 +515,14 @@ async function render({focus=false,readerDraft} = {}) {
       }
     }
     if (version !== epoch) return;
-    main.innerHTML = picker + html;
+    const showBible=profile?.active && ['home','read','admin','account'].includes(current);
+    main.innerHTML = (showBible?'<div class="reader-head">'+bibleEntry()+'<small>聖經全書 · 66 卷</small></div>':'')+picker+html;
+    const place=main.querySelector('.reader[data-location]')?.dataset.location;
+    if(current==='bible' && place){
+      local.setItem(bibleKey(),place);
+      if(location.hash!=='#bible/'+place)history.replaceState(null,'','#bible/'+place);
+      if(readerDraft?.opened)main.querySelector('details').open=true;
+    }
     drawBirds(main);
     const chosen=activePlan();
     adventure(main.querySelector(".hero"));
@@ -519,6 +605,18 @@ async function clickAction(control) {
     case 'current-plan':
       selectedPlan = selectedChapter = undefined;
       await render();
+      break;
+    case 'bible-dual':
+      local.setItem(parallelKey(), local.getItem(parallelKey())==='1'?'0':'1');
+      await render({readerDraft:captureReader()});
+      main.querySelector('[data-action="bible-dual"]')?.focus({preventScroll:true});
+      break;
+    case 'bible-night':
+      local.setItem('eagles-night',document.documentElement.classList.toggle('night')?'1':'0');
+      break;
+    case 'bible-top':
+      window.scrollTo(0,0);
+      main.querySelector('#bible-book')?.focus({preventScroll:true});
       break;
     case 'language': {
       const verse = [...main.querySelectorAll('[data-verse]')].find((node) => node.getBoundingClientRect().bottom > 165)?.dataset.verse;
@@ -639,6 +737,17 @@ document.addEventListener('click',(event) => {
 });
 document.addEventListener('change',(event) => {
   const {id,value} = event.target;
+  if(route()==='bible'){
+    if(id==='bible-book')return void goto('bible/'+value+'/1');
+    if(id==='bible-chapter')return void goto('bible/'+main.querySelector('#bible-book').value+'/'+value);
+    if(id==='bible-verse' && value){
+      const target=main.querySelector('[data-verse="'+CSS.escape(value)+'"]');
+      target?.scrollIntoView({block:'center'});
+      target?.focus({preventScroll:true});
+      event.target.value='';
+      return;
+    }
+  }
   if(id==='edition-zh'||id==='edition-en'){
     const language=id.slice(-2);
     if(!Object.hasOwn(translations[language],value))return;
@@ -762,9 +871,9 @@ async function boot() {
       const member = identity ? await (api.claimMember ?? api.member)(identity.uid) : null;
       if (version !== authEpoch) return;
       profile = member;
-      if (api.demo && route() !== 'privacy') {
+      if (api.demo && !['privacy','bible'].includes(route())) {
         history.replaceState(null,'',profile?.role === 'teacher' ? '#admin' : '#home');
-      } else if (profile?.role === 'teacher' && !studentView && !['account','privacy'].includes(route())) {
+      } else if (profile?.role === 'teacher' && !studentView && !['account','privacy','bible'].includes(route())) {
         history.replaceState(null,'','#admin');
       }
       await render();
@@ -782,4 +891,3 @@ boot().catch((error) => {
   main.innerHTML = title('初始化失敗','請確認網絡及網站設定後重新載入。');
   main.setAttribute('aria-busy','false');
 });
-
