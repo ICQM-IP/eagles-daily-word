@@ -3,16 +3,71 @@ const $=(s,r=document)=>r.querySelector(s), all=(s,r=document)=>[...r.querySelec
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const button=(key,label,v='')=>'<button type="button" class="chip" data-tool="'+key+'" data-v="'+esc(v)+'">'+esc(label)+'</button>';
 const options=items=>items.map((v,i)=>'<option value="'+i+'">'+esc(v)+'</option>').join('');
+// Each passage contains a title, USFM book, chapter, first verse, last verse and reflection.
 const topics=[
- ['☁','我有點擔心','PHP',4,6,7,'你最想將哪一件事交託給神？'],
- ['☂','我感到難過','PSA',34,18,18,'你希望有人怎樣陪伴你？可以把這份心情告訴神。'],
- ['☾','我很疲倦','MAT',11,28,30,'今天有甚麼重擔可以先放下？'],
- ['♡','我覺得自己不夠好','PSA',139,14,14,'想一想，神賜了你哪一份獨特的恩賜？'],
- ['✎','我面對考試壓力','ISA',41,10,10,'讀完這節經文，你願意踏出哪一小步？'],
- ['☀','我想感恩','PSA',100,1,5,'今天有哪三件小事值得感謝神？'],
- ['✧','我不知道如何禱告','MAT',6,9,13,'試選主禱文的一句，用自己的話再禱告一次。'],
- ['♫','我想敬拜神','PSA',150,1,6,'你可以怎樣用聲音或樂器讚美神？'],
- ['↗','我需要重新得力','ISA',40,31,31,'今天你想在哪件事上學習等候神？']
+  ["☁","我有點擔心",[
+    ["交託憂慮","PHP",4,6,7,"有哪一件事一直在你腦海裏打轉？試着在禱告中把它告訴神。"],
+    ["看看飛鳥","MAT",6,25,27,"耶穌叫人留心天上的飛鳥。你今天在哪裏看見天父的照顧？"],
+    ["害怕的時候","PSA",56,3,4,"下次感到害怕時，你想用這段經文的哪一句提醒自己？"],
+    ["有人顧念你","1PE",5,6,7,"有甚麼擔心是你一直獨自承受的？你願意向誰說出來？"],
+    ["耶穌賜的平安","JHN",14,27,27,"如果事情暫時沒有改變，你盼望耶穌的平安怎樣陪伴你？"]
+  ]],
+  ["☂","我感到難過",[
+    ["靠近傷心的人","PSA",34,18,18,"你希望別人怎樣陪伴你？試把這份心情告訴神。"],
+    ["耶穌也流淚","JHN",11,32,36,"耶穌看見馬利亞哭了。祂的反應讓你對流淚有甚麼新看法？"],
+    ["把委屈說出來","PSA",13,1,2,"詩人向神問了好幾次「要到幾時」。你也有想問神的問題嗎？"],
+    ["一起哭泣","ROM",12,15,15,"當朋友難過時，除了說「不要哭」，你還可以怎樣陪伴他？"],
+    ["安慰的源頭","2CO",1,3,4,"你曾經收到哪一句安慰的話？今天你想把它送給誰？"]
+  ]],
+  ["☾","我很疲倦",[
+    ["來到主面前","MAT",11,28,30,"今天有甚麼重擔可以先放下？"],
+    ["安靜歇一歇","MRK",6,30,32,"耶穌知道門徒忙得連吃飯也沒有時間。你今天可以留哪一段時間休息？"],
+    ["青草地與水邊","PSA",23,1,3,"想像自己在安靜的水邊。你最盼望神讓你哪方面恢復過來？"],
+    ["先吃點東西","1KI",19,5,8,"以利亞疲憊時得到了甚麼照顧？此刻你的身體需要甚麼？"],
+    ["安心入睡","PSA",4,8,8,"今晚睡前，你想用哪一句簡單的禱告結束這一天？"]
+  ]],
+  ["♡","我覺得自己不夠好",[
+    ["受造的奇妙","PSA",139,13,14,"想一想，神賜了你哪一份獨特的恩賜？"],
+    ["神看人的內心","1SA",16,6,7,"如果暫時放下外表和成績，你希望自己有一顆怎樣的心？"],
+    ["神的作品","EPH",2,8,10,"今天有哪一件小小的善事，是你可以用自己的方式去做的？"],
+    ["各有用處","1CO",12,14,18,"在敬拜隊中，有哪一種不太起眼的付出，其實十分重要？"],
+    ["軟弱中的恩典","2CO",12,9,10,"有哪件事你覺得自己做不到？你希望主怎樣幫助你？"]
+  ]],
+  ["✎","我面對考試壓力",[
+    ["我與你同在","ISA",41,10,10,"想到神與你同在，你願意踏出哪一小步？"],
+    ["求智慧","JAS",1,5,5,"你最想弄懂哪一個難題？禱告後，你可以請誰一起研究？"],
+    ["用心做好眼前事","COL",3,23,24,"如果今天只訂一個自己能做到的溫習目標，你會選甚麼？"],
+    ["一步一步計劃","PRO",21,5,5,"試把要溫習的內容分成三小部分。你會先從哪一部分開始？"],
+    ["專心顧好今天","MAT",6,33,34,"哪件事可以留待明天？今天你還想為甚麼重要的事留一點時間？"]
+  ]],
+  ["☀","我想感恩",[
+    ["歡喜感謝","PSA",100,1,5,"今天有哪三件小事值得感謝神？"],
+    ["記得回來道謝","LUK",17,15,19,"那個回來的人做了甚麼？你也想向哪一位幫助過你的人道謝？"],
+    ["美好的禮物","JAS",1,17,17,"你每天都收到、卻很少留意的一份禮物是甚麼？"],
+    ["別忘記恩惠","PSA",103,1,5,"回想這一年，哪一件事最讓你感受到神的恩惠？"],
+    ["為人感恩","PHP",1,3,5,"想到哪一位隊友，你會感謝神？試寫一句話告訴他原因。"]
+  ]],
+  ["✧","我不知道如何禱告",[
+    ["跟耶穌學禱告","MAT",6,9,13,"試選主禱文的一句，用自己的話再禱告一次。"],
+    ["不需要說很多話","MAT",6,6,8,"找一個安靜的角落。此刻你最想對天父說的一句話是甚麼？"],
+    ["說不出話的時候","ROM",8,26,27,"當你連怎樣禱告也不知道時，經文說誰會幫助你？"],
+    ["傾心吐意","PSA",62,8,8,"試用「天父，其實我心裏……」開始，誠實地說出你的感受。"],
+    ["為別人祈求","1TI",2,1,2,"選一位每天為你服務的人。你今天想為他祈求甚麼？"]
+  ]],
+  ["♫","我想敬拜神",[
+    ["用樂器讚美","PSA",150,1,6,"如果你可以選一件樂器來讚美神，你會選哪一件？為甚麼？"],
+    ["用心靈敬拜","JHN",4,23,24,"唱詩時，你可以怎樣讓自己的心專注在神身上？"],
+    ["讓歌詞留在心裏","COL",3,16,17,"最近哪一句詩歌歌詞提醒了你？你可以怎樣在生活中實踐？"],
+    ["一起俯伏敬拜","PSA",95,1,7,"這段詩篇既有歡呼也有跪拜。今天你想用哪一種方式親近神？"],
+    ["用生活敬拜","ROM",12,1,2,"離開敬拜隊練習後，你可以用哪一個行動繼續敬拜神？"]
+  ]],
+  ["↗","我需要重新得力",[
+    ["如鷹展翅","ISA",40,29,31,"今天你想在哪件事上學習等候神？"],
+    ["患難中的幫助","PSA",46,1,3,"當事情突然改變時，你希望怎樣向神求助？"],
+    ["每早晨都是新的","LAM",3,21,24,"如果明天有一個重新開始的機會，你想再試甚麼？"],
+    ["彼此扶持","ECC",4,9,10,"誰曾經在你跌倒時扶起你？現在你又可以扶持誰？"],
+    ["繼續向前跑","HEB",12,1,3,"甚麼使你走得很吃力？你想放下甚麼，重新專注在耶穌身上？"]
+  ]]
 ];
 const abbrev='創 出 利 民 申 書 士 得 撒上 撒下 王上 王下 代上 代下 拉 尼 斯 伯 詩 箴 傳 歌 賽 耶 哀 結 但 何 珥 摩 俄 拿 彌 鴻 哈 番 該 亞 瑪 太 可 路 約 徒 羅 林前 林後 加 弗 腓 西 帖前 帖後 提前 提後 多 門 來 雅 彼前 彼後 約一 約二 約三 猶 啟'.split(' ');
 const english='Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|1 Samuel|2 Samuel|1 Kings|2 Kings|1 Chronicles|2 Chronicles|Ezra|Nehemiah|Esther|Job|Psalms|Proverbs|Ecclesiastes|Song of Songs|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|1 Corinthians|2 Corinthians|Galatians|Ephesians|Philippians|Colossians|1 Thessalonians|2 Thessalonians|1 Timothy|2 Timothy|Titus|Philemon|Hebrews|James|1 Peter|2 Peter|1 John|2 John|3 John|Jude|Revelation'.split('|');
@@ -22,7 +77,7 @@ const sizes=['限時動態 9:16','正方形 1:1','手機桌布 9:19.5'];
 const editionNames={zh:'新標點和合本',cmncbt:'當代譯本 · OCCB',en:'WEB',engbsb:'BSB','eng-asv':'ASV'};
 const bookLink=(code,n,v='')=>'#bible/'+code+'/'+n+(v?'/'+encodeURIComponent(v):'');
 const shortRef=(books,code,n,v)=>books[code][0]+' '+n+(v?':'+v:' 章');
-export const topicPage=()=>'<section class="reader panel paper"><p class="eyebrow">SOARING EAGLES · REFLECTION</p><h1>此刻的我</h1><p>今天的你，想從哪裏開始？</p><div class="mood-grid">'+topics.map(([icon,name],i)=>button('mood',icon+'　'+name,i)).join('')+'</div><p class="muted">選擇只在這裏顯示，不會加入歷史或通知其他人。</p><div id="reflection" aria-live="polite"></div></section>';
+export const topicPage=()=>'<section class="reader panel paper"><p class="eyebrow">SOARING EAGLES · REFLECTION</p><h1>此刻的我</h1><p>揀一個主題，從五段經文中選一段，安靜讀一讀。</p><div class="mood-grid">'+topics.map(([icon,name],i)=>button('mood',icon+'　'+name,i)).join('')+'</div><p class="muted">選擇只在這裏顯示，不會加入歷史或通知其他人。</p><div id="reflection"></div></section>';
 export function tabs(page,member){return '<nav-independent class="b-tabs" role="navigation" aria-label="聖經閱讀方式">'+[['read','每日讀經'],['bible','自由讀經'],['topics','主題讀經']].map(([key,name])=>'<a href="#'+(key==='read'&&!member?'home':key)+'" '+(key===page?'aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav-independent>'}
 let stop=()=>{};
 export function resetStudio(){stop();stop=()=>{}}
@@ -66,14 +121,55 @@ export function mountStudio(ctx){
   });
   stop=()=>{alive=false;seq++;listeners.abort();audioStop();dialog?.remove();document.body.classList.remove('quiet-read')};
   if(page==='topics'){
-    actions.mood=async(i,el)=>{
-      const token=++seq,[,name,code,n,lo,hi,q]=topics[i],out=$('#reflection',main);
+    const out=$('#reflection',main);
+    let active=0, pos=0, edition=versions[lang];
+    const refLabel=([,code,n,lo,hi])=>shortRef(books,code,n,lo===hi?lo:lo+'–'+hi);
+    const readPassage=async(index,moveFocus=false)=>{
+      const rows=topics[active][2];
+      if(!rows[index])return;
+      pos=index;
+      const token=++seq, [,code,n,lo,hi,q]=rows[pos],key=edition;
+      const picker=$('#topic-passage',out),content=$('#topic-text',out);
+      picker.value=String(pos);
+      $('#topic-counter',out).textContent='第 '+(pos+1)+' / '+rows.length+' 段';
+      $('#topic-prev',out).disabled=pos===0;
+      $('#topic-next',out).disabled=pos===rows.length-1;
+      content.innerHTML='<p role="status">載入經文…</p>';
+      try{
+        const verses=await load(key,code,n,lo,hi);
+        if(!alive||token!==seq)return;
+        const scripture=verses.map(([v,s])=>'<sup>'+esc(v)+'</sup> '+esc(s)).join(' ');
+        content.innerHTML='<p class="eyebrow">'+esc(refLabel(rows[pos]))+' · '+esc(editionNames[key])+'</p>'+
+          '<blockquote lang="'+(key==='zh'||key==='cmncbt'?'zh-Hant':'en')+'">'+scripture+'</blockquote>'+
+          '<h3>安靜想一想</h3><p>'+esc(q)+'</p>'+
+          '<a class="button secondary" href="'+bookLink(code,n,lo)+'">閱讀整章 →</a> <small>整章會加入本機閱讀歷史。</small>';
+        $('a',content).onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();ctx.openResult(key,bookLink(code,n,lo).slice(1))};
+      }catch{
+        if(!alive||token!==seq)return;
+        content.innerHTML='<p>暫時未能讀取這段經文，請選其他譯本或再試一次。</p>'+button('retryPassage','重新載入');
+      }
+      if(moveFocus){$('#topic-title',out).focus({preventScroll:true});out.scrollIntoView({block:'start'})}
+    };
+    actions.retryPassage=()=>readPassage(pos);
+    actions.mood=(i,el)=>{
+      active=+i;
+      const [icon,name,rows]=topics[active];
       all('[data-tool=mood]',main).forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
-      out.innerHTML='<p>載入經文…</p>';
-      try{const rows=await load(versions[lang],code,n,lo,hi);if(!alive||token!==seq)return;
-        out.innerHTML='<hr><p class="eyebrow">'+shortRef(books,code,n,lo+(lo===hi?'':'–'+hi))+' · '+editionNames[versions[lang]]+'</p><blockquote>'+rows.map(([v,s])=>'<sup>'+esc(v)+'</sup> '+esc(s)).join(' ')+'</blockquote><h3>安靜想一想</h3><p>'+q+'</p><a class="button secondary" href="'+bookLink(code,n,lo)+'">閱讀整章 →</a> <small>整章會加入本機閱讀歷史。</small>';
-        out.scrollIntoView({block:'nearest'})
-      }catch{if(alive&&token===seq)out.textContent='暫時未能讀取，請再試。'}
+      out.innerHTML='<hr><div class="studio-head"><h2 tabindex="-1" id="topic-title">'+esc(icon+' '+name)+'</h2><span class="badge" id="topic-counter"></span></div>'+
+        '<div class="stack"><label>選擇經文<select id="topic-passage">'+options(rows.map(r=>r[0]+' · '+refLabel(r)))+'</select></label>'+
+        '<label>譯本<select id="topic-version">'+Object.entries(editionNames).map(([k,v])=>'<option value="'+k+'" '+(edition===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label></div>'+
+        '<div class="reading-actions"><button type="button" class="button secondary" id="topic-prev">← 上一段</button>'+button('backTopics','換主題')+'<button type="button" class="button secondary" id="topic-next">下一段 →</button></div>'+
+        '<div id="topic-text" aria-live="polite"></div>';
+      $('#topic-passage',out).onchange=e=>readPassage(+e.target.value);
+      $('#topic-version',out).onchange=e=>{edition=e.target.value;void readPassage(pos)};
+      $('#topic-prev',out).onclick=()=>readPassage(pos-1);
+      $('#topic-next',out).onclick=()=>readPassage(pos+1);
+      return readPassage(0,true);
+    };
+    actions.backTopics=()=>{
+      seq++;out.replaceChildren();const items=all('[data-tool=mood]',main);
+      items.forEach(b=>b.setAttribute('aria-pressed','false'));
+      items[active]?.focus({preventScroll:true});$('.mood-grid',main).scrollIntoView({block:'center'});
     };
   }
   if(lines.length&&codes.includes(book)){
