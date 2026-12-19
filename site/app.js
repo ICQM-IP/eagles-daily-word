@@ -1,7 +1,7 @@
 import {camp} from './camp.js?v=42';
 import {celebrate} from './student.js?v=44';
 import {adventure} from './adventure.js';
-import {start,enhance,mission,finale,editor,planExtras,remind} from './journey.js?v=44';
+import {start,enhance,mission,finale,editor,planExtras,remind} from './journey.js?v=45';
 import {demoStore} from './store.js';
 start();
 import {firebaseConfig} from './config.js';
@@ -87,9 +87,13 @@ function privacyView() {
   return '<section class="panel"><h2>我的旅程與代禱</h2><p>私人手帳只供本人透過網站查看。資料庫管理員有管理權限。提交審核嘅代禱可由老師閱讀，批准後會向全隊公開。隊內反應會記錄帳戶識別碼。請勿填寫敏感資料。</p></section>' + title('私隱與經文來源') + `<section class="panel prose"><h2>隊內可見資料</h2>
   <p>Eagles Nest 會向已啟用的隊員顯示所有在籍學生的暱稱、已讀章數及成長階段。個人報到明細只供本人及老師查看。</p>
   <p>老師可查看個別報到日期、暱稱、帳戶狀態及待審核內容。分享和回覆會即時向已登入隊員公開，老師可刪除不合適的留言。請在分享中避免提供真名、聯絡方法或其他人的私事。需要更正暱稱或處理個人資料時，請聯絡帶隊老師。</p>
-  <h2>聖經譯本</h2><p>本網站所載經文由 eBible.org 的 VPL 文本匯入，並依章節顯示。兩個所採用的數碼文本均由來源標示為公有領域。個別節號或會因譯本的底本而跳號。</p>
+  <h2>聖經譯本</h2><p>本網站所載經文由 eBible.org 的 VPL 文本匯入，並依章節顯示。《當代譯本》開放版採用 CC BY-SA 4.0，其餘四個譯本由來源標示為公有領域。個別節號或會因譯本的底本而跳號。</p>
   <ul><li><a href="https://ebible.org/bible/details.php?id=cmn-cu89t" target="_blank" rel="noreferrer">繁體中文《新標點和合本》</a></li>
-  <li><a href="https://ebible.org/details.php?id=eng-web" target="_blank" rel="noreferrer">World English Bible Classic</a>（名稱為 eBible.org 的商標）</li></ul></section>`;
+  <li><a href="https://ebible.org/details.php?id=eng-web" target="_blank" rel="noreferrer">World English Bible Classic</a>（名稱為 eBible.org 的商標）</li>
+  <li><a href="https://ebible.org/details.php?id=engbsb" target="_blank" rel="noreferrer">Berean Standard Bible</a></li>
+  <li><a href="https://ebible.org/details.php?id=eng-asv" target="_blank" rel="noreferrer">American Standard Version (1901)</a></li>
+  <li><a href="https://ebible.org/details.php?id=cmncbt" target="_blank" rel="noreferrer">當代譯本（繁體開放版）</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></li></ul>
+  <p><small>Biblica® 聖經，當代譯本™開放資源<br>版權所有©1979, 2005, 2007, 2012, 2023 Biblica, Inc.<br>Biblica® Open Chinese Contemporary Bible™ (Traditional Script)<br>Copyright © 1979, 2005, 2007, 2012, 2023 by Biblica, Inc.<br>「Biblica」是國際聖經協會在美國專利和商標局註冊的商標。獲得授權使用。<br>“Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission.<br>原作品屬於國際聖經協會，可於 www.biblica.com 及 open.bible 免費使用。<br>https://ebible.org/details.php?id=cmncbt<br>純經文 VPL 轉成逐卷 JSON，保留原文及節號，不含小標和腳註。經文按 CC BY-SA 4.0 同樣分享。<br>https://creativecommons.org/licenses/by-sa/4.0/</small></p></section>`;
 }
 function schedule(plan, done, now) {
   return `<div class="schedule ${plan.mode === 'daily' ? 'daily' : ''}">${plan.days.map((ref,index) => {
@@ -135,7 +139,37 @@ function home(plan, checks, now) {
     `<span class="${i === stage ? 'current' : i < stage ? 'past' : ''}" title="${label}" aria-label="${label}"><img class="bird growth-thumb" src="./assets/growth-${i}.png" width="340" height="226" alt=""></span>`).join('')}</div>
   <div class="growth-link">${link('nest','看看 Eagles Nest →','text-button')}</div></section></div>`;
 }
-async function reading(plan, checks, now) {
+const translations = {
+  zh: {zh:'新標點和合本', cmncbt:'當代譯本（開放版）'},
+  en: {en:'WEB · World English Bible Classic', engbsb:'BSB · Berean Standard Bible', 'eng-asv':'ASV · American Standard Version'}
+};
+function chosenEdition(language) {
+  const saved = local.getItem('eagles-edition-'+language);
+  return Object.hasOwn(translations[language],saved) ? saved : language;
+}
+const editions = {zh:chosenEdition('zh'), en:chosenEdition('en')};
+function editionPicker(language) {
+  return '<label>'+(language==='zh'?'中文譯本':'English version')+
+    '<select id="edition-'+language+'">'+Object.entries(translations[language]).map(([key,name])=>
+      '<option value="'+key+'"'+(key===editions[language]?' selected':'')+'>'+escape(name)+'</option>').join('')+'</select></label>';
+}
+function captureReader() {
+  return {dual:!!main.querySelector('.verses[data-dual]'),
+    thought:main.querySelector('#thought[data-ready]')?.value,
+    post:main.querySelector('#post-form textarea')?.value};
+}
+async function loadEdition(key, book, num, lo, hi) {
+  const asset = key + '/' + book;
+  if (!bibleCache.has(asset)) {
+    const response = await fetch('./assets/bible/' + asset + '.json');
+    if (!response.ok) throw Error('載入經文失敗，請再試一次。');
+    bibleCache.set(asset, await response.json());
+  }
+  const rows=bibleCache.get(asset)[num].filter(([v,s])=>s.trim()&&(!lo||(+v>=lo&&+v<=(hi||lo))));
+  if(!rows.length)throw Error('這個譯本未有指定經節。');
+  return rows;
+}
+async function reading(plan, checks, now, versions) {
   const done = new Set(checks.map((record) => record.index));
   if (selectedChapter == null) selectedChapter = todayIndex(plan,now);
   const index = selectedChapter;
@@ -143,22 +177,25 @@ async function reading(plan, checks, now) {
   const ref = plan.days[index];
   const [book, chapter] = ref.split(' ');
   const [num,range]=chapter.split(':'); const [lo,hi]=range?.split('-').map(Number)??[];
-  const asset = lang + '/' + book;
-  if (!bibleCache.has(asset)) {
-    const response = await fetch('./assets/bible/' + asset + '.json');
-    if (!response.ok) throw Error('載入經文失敗，請再試一次。');
-    bibleCache.set(asset, await response.json());
+  const primary=lang;
+  let verses, warning='';
+  try { verses=await loadEdition(versions[primary],book,num,lo,hi); }
+  catch(error){
+    if(versions[primary]===primary)throw error;
+    verses=await loadEdition(primary,book,num,lo,hi);
+    versions[primary]=primary;
+    warning='<p role="status">所選譯本暫未能顯示這段經文，現顯示'+translations[primary][primary]+'。</p>';
   }
-  const verses = bibleCache.get(asset)[num].filter(([v,wording])=>wording.trim()&&(!range||(+v>=lo&&+v<=(hi||lo))));
-  if(!verses.length)throw Error('此譯本未有指定經節，請聯絡老師。');
+  const edition=versions[primary];
   const sameDay = dateKey(now) === dateKey(dayDate(plan,index));
   return `<section class="reader"><div class="reader-head">${link('home','← 返回讀經計劃','text-button')}<span>DAY ${String(index+1).padStart(2,'0')} / ${plan.days.length} · ${zhDate.format(dayDate(plan,index))}</span></div>
     <div class="panel paper">
     <div class="reader-title"><div><p class="eyebrow">${escape(plan.title)}</p><h1>${escape(chapterName(ref))}</h1></div>${canvas(3, 'peek')}</div>
+    <div class="stack">${editionPicker('zh')}${editionPicker('en')}</div>${warning}
     <div class="reader-tools"><div class="segments" aria-label="經文語言"><button data-action="language" data-id="zh" aria-pressed="${lang==='zh'}">繁體中文</button><button data-action="language" data-id="en" aria-pressed="${lang==='en'}">English</button></div>
     <div class="segments"><button aria-label="縮小字體" data-action="font" data-id="down">A−</button><button aria-label="放大字體" data-action="font" data-id="up">A+</button></div></div>
     <div lang="${lang === 'en' ? 'en' : 'zh-Hant'}" class="verses font-${font}">${verses.map(([number,text]) => `<p data-verse="${escape(number)}"><sup>${escape(number)}</sup> ${escape(text)}</p>`).join('')}</div>
-    <p class="muted"><small>${lang === 'zh' ? '新標點和合本' : 'World English Bible Classic'} · 公有領域 · <a href="#privacy">經文來源</a></small></p>
+    <p class="muted"><small>${translations[primary][edition]} · ${edition==='cmncbt'?'CC BY-SA 4.0':'公有領域'} · <a href="#privacy">經文來源</a></small></p>
     </div><div class="reading-actions">
       <button class="button secondary" data-action="chapter" data-id="${index-1}" ${index === 0 ? 'disabled' : ''}>← 上一章</button>
       ${profile.role === 'teacher' ? '<span class="badge">老師瀏覽模式 · 不記錄學生報到</span>' : done.has(index) ? '<span class="badge complete">✓ 已報到</span>' : `<button class="button" data-action="check" data-id="${index}">${sameDay ? '今日報到' : '完成這一章'} ✓</button>`}
@@ -355,7 +392,8 @@ function planManager(plans,now,archived) {
   ${editor(plan,locked)}${button(plan ? '儲存變更' : '排程計劃')}</form></section></div>`;
 }
 let latestPlans = [];
-async function render({focus=false} = {}) {
+async function render({focus=false,readerDraft} = {}) {
+  const versions={...editions};
   const version = ++epoch;
   const actual = route();
   const teacher = profile?.role === 'teacher';
@@ -390,7 +428,7 @@ async function render({focus=false} = {}) {
       else if (current === 'home' || current === 'read') {
         const checks = teacher ? [] : await api.checks(plan.id,user.uid);
         if (version !== epoch) return;
-        html = current === 'read' ? await reading(plan,checks,now) : home(plan,checks,now);
+        html = current === 'read' ? await reading(plan,checks,now,versions) : home(plan,checks,now);
       } else html = title('找不到頁面') + link(teacher ? 'admin' : 'home','返回首頁');
       if (plan && ['home','read','nest','admin'].includes(current)) {
         picker = `<div class="subhead"><div class="breadcrumb"><span>EAGLES DAILY WORD</span><b>／</b>${teacher && !studentView ? '老師後台' : teacher ? '學生版面 · 老師瀏覽' : '我的讀經手帳'}</div>
@@ -405,7 +443,9 @@ async function render({focus=false} = {}) {
     const base=main.querySelector('#camp');
     if(base && teacher && chosen)camp(base,{api,plan:chosen,now:api.now(),esc:escape,chapterName,stamp,sortedMembers,
       store:api.demo?demoStore(user.uid,api.now):api.journey(user.uid,true)});
-    void enhance({api,books,uid:profile?.active?user?.uid:null,current,teacher,plan:chosen,now:api.now(),lang,
+    const postInput=main.querySelector('#post-form textarea');
+    if(current==='read'&&readerDraft?.post&&postInput)postInput.value=readerDraft.post;
+    void enhance({editions:versions,readerDraft,api,books,uid:profile?.active?user?.uid:null,current,teacher,plan:chosen,now:api.now(),lang,
       index:current==='read'?selectedChapter:chosen?todayIndex(chosen,api.now()):0,
       store:user?(api.demo?demoStore(user.uid,api.now):api.journey(user.uid,teacher)):null,
       refresh:()=>version===epoch&&render(),notify:(...args)=>version===epoch&&notify(...args)
@@ -484,7 +524,7 @@ async function clickAction(control) {
       const verse = [...main.querySelectorAll('[data-verse]')].find((node) => node.getBoundingClientRect().bottom > 165)?.dataset.verse;
       lang = id;
       local.setItem('eagles-lang',id);
-      await render();
+      await render({readerDraft:captureReader()});
       if (verse && window.scrollY > 250) main.querySelector(`[data-verse="${CSS.escape(verse)}"]`)?.scrollIntoView({block:'center'});
       else main.querySelector('[data-action="language"][aria-pressed="true"]')?.focus({preventScroll:true});
       break;
@@ -599,6 +639,15 @@ document.addEventListener('click',(event) => {
 });
 document.addEventListener('change',(event) => {
   const {id,value} = event.target;
+  if(id==='edition-zh'||id==='edition-en'){
+    const language=id.slice(-2);
+    if(!Object.hasOwn(translations[language],value))return;
+    editions[language]=value;
+    local.setItem('eagles-edition-'+language,value);
+    const readerDraft=captureReader();
+    void render({readerDraft}).then(()=>main.querySelector('#'+id)?.focus({preventScroll:true}));
+    return;
+  }
   if (id === 'demo-date' && value && Number.isFinite(midnight(value))) {
     api.setDate(value);
     selectedChapter = undefined;
@@ -733,5 +782,4 @@ boot().catch((error) => {
   main.innerHTML = title('初始化失敗','請確認網絡及網站設定後重新載入。');
   main.setAttribute('aria-busy','false');
 });
-
 
