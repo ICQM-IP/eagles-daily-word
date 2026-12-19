@@ -8,7 +8,7 @@ const box=(heading,body)=>`<section class="panel extra"><h2>${esc(heading)}</h2>
 const field=(id,name,value='',type='text')=>`<label>${name}<input id="${id}" type="${type}" value="${esc(value)}" maxlength="450"></label>`;
 const song=url=>/^https:\/\/(?:www\.|music\.|m\.)?(?:youtube\.com|youtu\.be)\//i.test(url||'');
 const colours=['應許','成長','禱告','愛','敬拜'];
-const icons=['🙏 我會為你禱告','❤️ 感謝你的分享','💪 一起加油','🕊️ 願主賜你平安','💡 我也有新的領受'];
+const icons=['🙏 我會為你禱告','❤️ 感謝你的分享','💪 一起加油','🕊️ 願主賜你平安','💡 我也有得着','❤️ 阿們'];
 const gear=['','🧣','🎸','🎧','🎄','👑'];
 const select=(id,labels,i=0)=>`<select id="${id}">${labels.map((v,j)=>`<option value="${j}" ${j===i?'selected':''}>${esc(v)}</option>`).join('')}</select>`;
 const portrait=(n,p={})=>`<span class="pet tint${Number(p.tint)||0}"><picture><source media="(prefers-reduced-motion:reduce)" srcset="./assets/growth-${n}.png"><img alt="小鷹成長階段 ${n+1}" src="./assets/growth-${n}.gif"></picture><i>${gear[p.gear]||''}</i></span>`;
@@ -285,6 +285,7 @@ async function reader(c,root,actions){
   for(const line of lines){
     const reference=ref.split(':')[0]+':'+line.dataset.verse,id='verse_'+reference;
     const mark=()=>line.dataset.color=entries.has(id)?String(entries.get(id).color):'';
+    if(wrap.classList.contains('interactive'))continue;
     mark();line.tabIndex=0;line.setAttribute('role','button');
     line.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();line.click()}};
     line.onclick=()=>{
@@ -327,47 +328,86 @@ async function garden(c,root,actions){
   }
 }
 async function community(c,root,actions){
-  const {api,teacher,store,uid}=c;
-  const threads=list('article[data-post]',root);
-  const members=await api.members(false);
-  if(!$(".sharing-wall",root)||threads.some(t=>!t.isConnected))return;
+  const {api,teacher,store,uid}=c,wall=$('.sharing-wall',root);
+  const threads=list('article[data-post]',wall);
+  const members=await api.members(false);if(!wall.isConnected)return;
   const staff=new Set(members.filter(m=>m.role==='teacher').map(m=>m.id));
-  const panel=document.createElement('div');$('.sharing-wall',root).before(panel);
+  const panel=document.createElement('div');wall.before(panel);
   const refs=[...new Set(threads.map(t=>t.dataset.ref).filter(Boolean))];
-  panel.innerHTML=box('團契 · Community',`<div class="row"><label>章節 ${select('refs',['全部',...refs])}</label><label>分享 ${select('scope',['全部','我的分享','本週精選'],sessionStorage.getItem('eagles-mine')?1:0)}</label>${b('replies','檢查最新回覆')}</div><div id="inbox"></div>`)+ '<div id="garden"></div>';
-  sessionStorage.removeItem('eagles-mine');
-  const filter=()=>threads.forEach(t=>{
-    const scope=$('#scope',panel).value;
-    t.hidden=!!(+$('#refs',panel).value&&refs[+$('#refs',panel).value-1]!==t.dataset.ref||scope==='1'&&t.dataset.author!==uid||scope==='2'&&!t.dataset.feature);
-  });
-  $('#scope',panel).onchange=$('#refs',panel).onchange=filter;filter();
-  actions.replies=()=>{
-    const key='seen:'+uid;
-    const last=Number(localStorage.getItem(key)||0);
-    const replies=threads.filter(t=>t.dataset.author===uid).flatMap(t=>list('[data-time]',t)).filter(r=>+r.dataset.time>last&&r.dataset.by!==uid);
-    $('#inbox',panel).textContent=replies.length?'有 '+replies.length+' 個新回覆 · '+replies.map(r=>r.textContent.slice(0,65)).join(' ／ '):'暫時未有新回覆。';
-    localStorage.setItem(key,String(api.now()));
+  const filters=['最新分享','今日經文','我的分享','老師分享','本週精選','我的收藏'];
+  const scopeKey='wall-filter:'+uid,bookmarkKey='eagles-bookmarks:'+uid;
+  let scope=sessionStorage.getItem('eagles-mine')?'2':sessionStorage.getItem(scopeKey)||'0';
+  if(!/^[0-5]$/.test(scope))scope='0';sessionStorage.removeItem('eagles-mine');
+  let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem(bookmarkKey)||'[]'))}catch{}
+  const legacy=Number(localStorage.getItem('seen:'+uid)||0);
+  const seenKey=t=>'eagles-replies:'+uid+':'+t.dataset.post;
+  const unread=t=>{
+    if(t.dataset.author!==uid)return [];
+    const last=Number(localStorage.getItem(seenKey(t))||legacy);
+    return list('.reply[data-time]',t).filter(r=>r.dataset.by!==uid&&+r.dataset.time>last);
   };
-  actions.replies();
-  for(const t of threads)if(staff.has(t.dataset.author))t.insertAdjacentHTML('afterbegin','<span class="badge gold-staff">★ 帶隊老師</span>');
-  void avatars(c,threads,members).catch(()=>{});
-  const [votes,pins]=await Promise.all([store.votes(),store.pins()]);
+  panel.innerHTML=box('團契 · 分享牆','<div class="wall-filters">'+filters.map((label,i)=>b('scope',label,i)).join('')+'</div><div class="row"><label>章節 '+select('refs',['全部',...refs.map(ref=>{const [book,n]=ref.split(' ');return (c.books[book]?.[0]||book)+' '+n})])+'</label>'+b('replies','未讀回覆')+b('reloadWall','重新整理')+'</div><div id="inbox" role="status"></div><p class="shared-saved">收藏及已讀狀態只保存在這部裝置。每週精選置頂七天。</p><p id="wall-empty" hidden>這個分類暫時沒有分享。</p>')+'<div id="garden"></div>';
+  const nav=$('nav a[href="#wall"]');
+  const badge=()=>{
+    const total=threads.reduce((sum,t)=>sum+unread(t).length,0);
+    const btn=$('[data-do=replies]',panel);btn.textContent='未讀回覆 '+total;
+    const dot='<span class="reply-dot" aria-hidden="true"></span> ';
+    if(total)btn.insertAdjacentHTML('afterbegin',dot);
+    nav?.querySelector('.reply-dot')?.remove();if(total)nav?.insertAdjacentHTML('beforeend',dot);
+    if(total)sessionStorage.setItem('eagles-unread:'+uid,String(total));else sessionStorage.removeItem('eagles-unread:'+uid);
+    for(const t of threads){const count=unread(t).length,open=$('[data-do=seeThread]',t);if(open){open.hidden=!count;open.innerHTML=dot+count+' 個新回覆'}}
+  };
+  const filter=()=>{
+    list('[data-do=scope]',panel).forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.key===scope)));
+    const selected=+$('#refs',panel).value;
+    for(const t of threads){const d=t.dataset;
+      const match=[true,d.today==='1',d.author===uid,staff.has(d.author),!!d.feature,saved.has(d.post)][+scope];
+      t.hidden=!match||!!(selected&&refs[selected-1]!==d.ref);
+    }
+    $('#wall-empty',panel).hidden=threads.some(t=>!t.hidden);
+  };
+  actions.scope=value=>{scope=value;sessionStorage.setItem(scopeKey,value);$('#refs',panel).value='0';filter()};
+  $('#refs',panel).onchange=filter;actions.reloadWall=()=>c.refresh();
+  actions.replies=()=>{
+    const results=threads.map(t=>[t,unread(t)]).filter(([,rows])=>rows.length);
+    $('#inbox',panel).innerHTML=results.map(([t,rows])=>b('seeThread',(t.dataset.ref||'分享')+' · '+rows.length+' 個回覆 · '+($('.post-body',rows.at(-1))?.textContent||'').slice(0,38),t.dataset.post)).join('')||'暫時未有新回覆。';
+  };
+  actions.seeThread=id=>{
+    const t=threads.find(t=>t.dataset.post===id);if(!t)return;
+    const rows=unread(t);if(!rows.length)return;
+    if(t.hidden)actions.scope('0');
+    for(const row of rows){const older=row.closest('details');if(older)older.open=true}
+    const r=rows[0];r.tabIndex=-1;r.focus({preventScroll:true});r.scrollIntoView({block:'center'});
+    localStorage.setItem(seenKey(t),String(Math.max(...rows.map(el=>+el.dataset.time))));badge();actions.replies();
+  };
+  actions.bookmark=(id)=>{
+    const next=new Set(saved);if(next.has(id))next.delete(id);else next.add(id);
+    localStorage.setItem(bookmarkKey,JSON.stringify([...next]));saved=next;
+    const el=$('[data-do=bookmark]',threads.find(t=>t.dataset.post===id));el.textContent=saved.has(id)?'★ 已收藏':'☆ 收藏';el.setAttribute('aria-pressed',String(saved.has(id)));filter();
+  };
+  for(const t of threads){const id=t.dataset.post;
+    const bar=document.createElement('div');bar.className='row';
+    bar.innerHTML=(staff.has(t.dataset.author)?'<span class="badge gold-staff">★ 帶隊老師</span>':'')+b('bookmark',saved.has(id)?'★ 已收藏':'☆ 收藏',id)+b('seeThread','查看未讀回覆',id);
+    $('[data-do=bookmark]',bar).setAttribute('aria-pressed',String(saved.has(id)));t.prepend(bar);
+  }
+  badge();filter();void avatars(c,threads,members).catch(()=>{});
+  const [votes,pins]=await Promise.all([store.votes(),store.pins()]);if(!panel.isConnected)return;
+  const featured=[],pinned=[];
   for(const t of threads){
     const id=t.dataset.post,pin=pins.find(x=>x.id===id);
-    if(pin?.feature&&api.now()-pin.at<7*DAY){t.dataset.feature='1';t.insertAdjacentHTML('afterbegin','<span class="badge">本週精選</span>')}
-    if(pin?.pin){t.insertAdjacentHTML('afterbegin','<span class="badge">置頂</span>');$('.sharing-wall',root).prepend(t)}
+    if(pin?.feature&&api.now()-pin.at<7*DAY){t.dataset.feature='1';t.classList.add('spotlight');t.insertAdjacentHTML('afterbegin','<span class="badge">本週精選</span>');featured.push(t)}
+    if(pin?.pin){t.insertAdjacentHTML('afterbegin','<span class="badge">置頂</span>');pinned.push(t)}
     const group=votes.filter(v=>v.target==='s'+id);
     t.insertAdjacentHTML('beforeend','<div class="reactions">'+icons.map((name,i)=>b('react',(group.some(v=>v.uid===uid&&v.type===i)?'✓ ':'')+name+' '+group.filter(v=>v.type===i).length,i+id)).join('')+
       (teacher?b('pin',pin?.pin?'取消置頂':'置頂',id)+b('feature',t.dataset.feature?'取消精選':'選為本週精選',id):'')+'</div>');
   }
-  filter();
+  const first=wall.firstElementChild;first?.after(...new Set([...pinned,...featured]));filter();
   actions.react=async key=>{await store.vote('s'+key.slice(1),Number(key[0]));await c.refresh()};
   for(const k of ['pin','feature'])actions[k]=async id=>{
     const prev=pins.find(x=>x.id===id)||{};
     await store.pin(id,{pin:!!prev.pin,feature:!!prev.feature&&api.now()-prev.at<7*DAY,[k]:k==='feature'?!(prev.feature&&api.now()-prev.at<7*DAY):!prev.pin});await c.refresh();
   };
-  if(!panel.isConnected)return;
-  await garden(c,$('#garden',root),actions);
+  if(panel.isConnected)await garden(c,$('#garden',panel),actions);
 }
 const theme=()=>document.documentElement.classList.toggle('night',localStorage.getItem('eagles-night')==='1');
 let dispose=[],install;
