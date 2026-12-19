@@ -87,12 +87,7 @@ function privacyView() {
   return '<section class="panel"><h2>我的旅程與代禱</h2><p>私人手帳只供本人透過網站查看。資料庫管理員有管理權限。提交審核嘅代禱可由老師閱讀，批准後會向全隊公開。隊內反應會記錄帳戶識別碼。請勿填寫敏感資料。</p></section>' + title('私隱與經文來源') + `<section class="panel prose"><h2>隊內可見資料</h2>
   <p>Eagles Nest 會向已啟用的隊員顯示所有在籍學生的暱稱、已讀章數及成長階段。個人報到明細只供本人及老師查看。</p>
   <p>老師可查看個別報到日期、暱稱、帳戶狀態及待審核內容。分享和回覆會即時向已登入隊員公開，老師可刪除不合適的留言。請在分享中避免提供真名、聯絡方法或其他人的私事。需要更正暱稱或處理個人資料時，請聯絡帶隊老師。</p>
-  <h2>聖經譯本</h2>
-  <h3>在 YouVersion 閱讀</h3>
-  <p>讀經頁的「和修本」及「新譯本」會另開該章。站內中英對照及收藏功能只適用於本站顯示的經文。</p>
-  <ul><li><a href="https://www.bible.com/zh-TW/bible/139/LUK.1.RCUV" target="_blank" rel="noopener noreferrer">和合本修訂版（和修本 · RCUV）</a> · 香港聖經公會</li>
-  <li><a href="https://www.bible.com/zh-TW/bible/40/LUK.1.CNV" target="_blank" rel="noopener noreferrer">聖經新譯本（CNV）</a> · 環球聖經公會</li></ul>
-  <h3>站內譯本</h3><p>本網站所載經文由 eBible.org 的 VPL 文本匯入，並依章節顯示。《當代譯本》開放版採用 CC BY-SA 4.0，其餘四個譯本由來源標示為公有領域。個別節號或會因譯本的底本而跳號。</p>
+  <h2>聖經譯本</h2><p>本網站所載經文由 eBible.org 的 VPL 文本匯入，並依章節顯示。《當代譯本》開放版採用 CC BY-SA 4.0，其餘四個譯本由來源標示為公有領域。個別節號或會因譯本的底本而跳號。</p>
   <ul><li><a href="https://ebible.org/bible/details.php?id=cmn-cu89t" target="_blank" rel="noreferrer">繁體中文《新標點和合本》</a></li>
   <li><a href="https://ebible.org/details.php?id=eng-web" target="_blank" rel="noreferrer">World English Bible Classic</a>（名稱為 eBible.org 的商標）</li>
   <li><a href="https://ebible.org/details.php?id=engbsb" target="_blank" rel="noreferrer">Berean Standard Bible</a></li>
@@ -153,18 +148,8 @@ function chosenEdition(language) {
   return Object.hasOwn(translations[language],saved) ? saved : language;
 }
 const editions = {zh:chosenEdition('zh'), en:chosenEdition('en')};
-const chineseReaders = [
-  ['和修本','和合本修訂版','139','RCUV'],
-  ['新譯本','聖經新譯本','40','CNV']
-];
-function chineseLinks(book,chapter) {
-  const ref = encodeURIComponent(book)+'.'+encodeURIComponent(chapter);
-  return chineseReaders.map(([short,name,id,code])=>
-    '<a class="button secondary" target="_blank" rel="noopener noreferrer" href="https://www.bible.com/zh-TW/bible/'+id+'/'+ref+'.'+code+'" aria-label="在 YouVersion 開啟'+name+'（另開分頁）">'+short+' ↗</a>'
-  ).join(' ');
-}
 function editionPicker(language) {
-  return '<label>'+(language==='zh'?'中文譯本（站內）':'English version')+
+  return '<label>'+(language==='zh'?'中文譯本':'English version')+
     '<select id="edition-'+language+'">'+Object.entries(translations[language]).map(([key,name])=>
       '<option value="'+key+'"'+(key===editions[language]?' selected':'')+'>'+escape(name)+'</option>').join('')+'</select></label>';
 }
@@ -206,12 +191,7 @@ async function reading(plan, checks, now, versions) {
   return `<section class="reader"><div class="reader-head">${link('home','← 返回讀經計劃','text-button')}<span>DAY ${String(index+1).padStart(2,'0')} / ${plan.days.length} · ${zhDate.format(dayDate(plan,index))}</span></div>
     <div class="panel paper">
     <div class="reader-title"><div><p class="eyebrow">${escape(plan.title)}</p><h1>${escape(chapterName(ref))}</h1></div>${canvas(3, 'peek')}</div>
-    <div class="stack">
-      ${editionPicker('zh')}
-      <div><div class="row">${chineseLinks(book,num)}</div>
-      <small class="muted">在 YouVersion 另開同一章${range?'（請讀第 '+escape(range)+' 節）':''}，讀完請返回本頁報到。</small></div>
-      ${editionPicker('en')}
-    </div>${warning}
+    <div class="stack">${editionPicker('zh')}${editionPicker('en')}</div>${warning}
     <div class="reader-tools"><div class="segments" aria-label="經文語言"><button data-action="language" data-id="zh" aria-pressed="${lang==='zh'}">繁體中文</button><button data-action="language" data-id="en" aria-pressed="${lang==='en'}">English</button></div>
     <div class="segments"><button aria-label="縮小字體" data-action="font" data-id="down">A−</button><button aria-label="放大字體" data-action="font" data-id="up">A+</button></div></div>
     <div lang="${lang === 'en' ? 'en' : 'zh-Hant'}" class="verses font-${font}">${verses.map(([number,text]) => `<p data-verse="${escape(number)}"><sup>${escape(number)}</sup> ${escape(text)}</p>`).join('')}</div>
@@ -802,3 +782,4 @@ boot().catch((error) => {
   main.innerHTML = title('初始化失敗','請確認網絡及網站設定後重新載入。');
   main.setAttribute('aria-busy','false');
 });
+
