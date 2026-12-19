@@ -1,3 +1,4 @@
+import {tabs, topicPage, mountStudio, resetStudio} from './studio.js?v=50';
 import {camp} from './camp.js?v=42';
 import {celebrate} from './student.js?v=44';
 import {adventure} from './adventure.js';
@@ -21,7 +22,7 @@ const stamp = (ms) => ms ? fullDate.format(ms) : '—';
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
 const glyphs = {home:'⌂', read:'▤', nest:'♧', wall:'☷', account:'○', admin:'▦','admin-members':'♧','admin-moderation':'☷','admin-plans':'▤'};
-const navigation = [['home','首頁'],['read','讀經'],['nest','Eagles Nest'],['wall','分享牆'],['account','我的旅程']];
+const navigation = [['home','首頁'],['read','聖經'],['nest','Eagles Nest'],['wall','分享牆'],['account','我的旅程']];
 const adminNav = [['admin','概覽'],['admin-members','隊員'],['admin-moderation','留言管理'],['admin-plans','計劃']];
 const labels = {pending:'待審核',approved:'已公開',rejected:'未通過',hidden:'已刪除'};
 const statusBadge = (status) => '<span class="badge">' + labels[status] + '</span>';
@@ -69,7 +70,7 @@ function shell(current) {
   document.body.classList.toggle("basecamp",!!(canEnter && adminView && current.startsWith("admin")));
   header.innerHTML = `<div class="masthead">
     <a class="brand" href="#${adminView ? 'admin' : 'home'}"><span class="brand-mark" aria-hidden="true">✦</span><span>Eagles <strong>Daily Word</strong><small>READ TOGETHER · GROW IN FAITH</small></span></a>
-    ${canEnter ? '<nav aria-label="主選單">' + navLinks(adminView ? adminNav : navigation, current) + '</nav>' : ''}
+    ${canEnter ? '<nav aria-label="主選單">' + navLinks(adminView ? adminNav : navigation, ['topics','bible'].includes(current)?'read':current) + '</nav>' : ''}
     ${canEnter ? `<div class="identity">${teacher ? `<button class="text-button" data-action="teacher-view">${studentView ? '返回老師後台' : '切換學生版'}</button>` : ''}<span>${escape(profile.nickname)}</span><a href="#account" aria-label="我的帳戶">${escape([...profile.nickname][0])}</a></div>` : ''}
   </div>${api.demo ? `<div class="demo-bar"><div><span><strong>示範模式</strong> · 虛構隊員資料</span>
     <div class="demo-controls"><label>示範日期 <input type="date" id="demo-date" value="${dateKey(api.now())}"></label>
@@ -158,14 +159,17 @@ function captureReader() {
     thought:main.querySelector('#thought[data-ready]')?.value,
     post:main.querySelector('#post-form textarea')?.value};
 }
-async function loadEdition(key, book, num, lo, hi) {
+async function scriptureBook(key, book) {
   const asset = key + '/' + book;
   if (!bibleCache.has(asset)) {
     const response = await fetch('./assets/bible/' + asset + '.json');
     if (!response.ok) throw Error('載入經文失敗，請再試一次。');
     bibleCache.set(asset, await response.json());
   }
-  const rows=bibleCache.get(asset)[num].filter(([v,s])=>s.trim()&&(!lo||(+v>=lo&&+v<=(hi||lo))));
+  return bibleCache.get(asset);
+}
+async function loadEdition(key,book,num,lo,hi){
+  const rows=(await scriptureBook(key,book))[num].filter(([v,s])=>s.trim()&&(!lo||(+v>=lo&&+v<=(hi||lo))));
   if(!rows.length)throw Error('這個譯本未有指定經節。');
   return rows;
 }
@@ -482,6 +486,7 @@ async function render({focus=false,readerDraft} = {}) {
   try {
     let html, picker = '';
     if (current === 'privacy') html = privacyView();
+    else if (current === 'topics') html=topicPage();
     else if (current === 'bible') html = await freeBible(versions);
     else if (!user) html = loginView();
     else if (!profile?.active) html = title('帳戶尚未開通','請聯絡帶隊老師開通或恢復帳戶。') +
@@ -515,12 +520,14 @@ async function render({focus=false,readerDraft} = {}) {
       }
     }
     if (version !== epoch) return;
-    const showBible=profile?.active && ['home','read','admin','account'].includes(current);
+    resetStudio();
+    const showBible=profile?.active && ['home','admin','account'].includes(current);
+    if(['read','bible','topics'].includes(current) && (profile?.active||current!=='read'))picker=tabs(current,profile?.active)+picker;
     main.innerHTML = (showBible?'<div class="reader-head">'+bibleEntry()+'<small>聖經全書 · 66 卷</small></div>':'')+picker+html;
     const place=main.querySelector('.reader[data-location]')?.dataset.location;
     if(current==='bible' && place){
       local.setItem(bibleKey(),place);
-      if(location.hash!=='#bible/'+place)history.replaceState(null,'','#bible/'+place);
+      if(!biblePlace(location.hash.slice(7)))history.replaceState(null,'','#bible/'+place);
       if(readerDraft?.opened)main.querySelector('details').open=true;
     }
     drawBirds(main);
@@ -537,6 +544,36 @@ async function render({focus=false,readerDraft} = {}) {
       refresh:()=>version===epoch&&render(),notify:(...args)=>version===epoch&&notify(...args)
     }).catch(err=>{if(version===epoch)notify('部分延伸功能暫時無法載入。'+errorMessage(err),true)});
 
+    if(['read','bible','topics','home','account','wall'].includes(current) && (profile?.active||['bible','topics'].includes(current))){
+      const uid=profile?.active?user.uid:null;
+      const shareVerse=async text=>{
+        if(version!==epoch||!uid)throw Error('請先登入。');
+        let input=main.querySelector('#post-form textarea');
+        if(!input){
+          const plans=(await api.plans()).filter(p=>!p.archived);
+          if(version!==epoch)return;
+          const now=api.now(),plan=currentPlan(plans,now),index=plan?todayIndex(plan,now):-1;
+          if(!plan||index<0||!readable(plan,index,now))throw Error('目前沒有已開放的每日課次，請先下載圖片。');
+          if(!confirm('將金句卡放入「'+plan.title+'」第 '+(index+1)+' 課的分享草稿？你仍須按送出才會發佈。'))return;
+          selectedPlan=plan.id;selectedChapter=index;
+          history.pushState(null,'','#read');await render();
+          if(user?.uid!==uid)return;
+          input=main.querySelector('#post-form textarea');
+        }
+        if(!input)throw Error('未能開啟留言欄。');
+        if(input.value&&!confirm('取代目前的分享草稿？'))return;
+        input.value=text;input.focus();input.scrollIntoView({block:'center'});notify('已放入分享草稿，尚未發佈。請保留金句卡首行代碼。');
+      };
+      try{mountStudio({main,page:current,books,uid,versions,lang,load:loadEdition,corpus:scriptureBook,
+        store:uid?(api.demo?demoStore(uid,api.now):api.journey(uid,teacher)):null,
+        ref:current==='bible'?place?.replace('/',' '):current==='read'?chosen?.days[selectedChapter]:null,
+        day:dateKey,go:goto,postDraft:shareVerse,notify,refresh:()=>version===epoch&&render(),
+        openResult:(key,path)=>{
+          lang=Object.hasOwn(translations.zh,key)?'zh':'en';editions[lang]=key;
+          local.setItem('eagles-lang',lang);local.setItem('eagles-edition-'+lang,key);goto(path);
+        }
+      })}catch(error){console.error(error);notify('延伸閱讀工具暫時未能載入。',true)}
+    }
     if (focus) {
       heading().setAttribute('tabindex','-1');
       heading().focus({preventScroll:true});
@@ -732,7 +769,7 @@ document.addEventListener('click',(event) => {
   if (control) void mutate(control,() => clickAction(control));
   const skip = event.target.closest('.skip');
   if (skip) {event.preventDefault(); main.focus();}
-  const readLink = event.target.closest('nav a[href="#read"]');
+  const readLink = event.target.closest('nav a[href="#read"], .b-tabs a[href="#read"]');
   if (readLink) selectedChapter = undefined;
 });
 document.addEventListener('change',(event) => {
@@ -857,6 +894,7 @@ async function boot() {
   api = firebaseConfig ? await (await import('./firebase.js?v=42')).makeFirebase() : makeDemo();
   setInterval(()=>remind(profile?.active&&user?.uid,notify),30000);
   api.observe(async (identity) => {
+    resetStudio();
     const version = ++authEpoch;
     ++epoch;
     user = identity;
@@ -871,9 +909,9 @@ async function boot() {
       const member = identity ? await (api.claimMember ?? api.member)(identity.uid) : null;
       if (version !== authEpoch) return;
       profile = member;
-      if (api.demo && !['privacy','bible'].includes(route())) {
+      if (api.demo && !['privacy','bible','topics'].includes(route())) {
         history.replaceState(null,'',profile?.role === 'teacher' ? '#admin' : '#home');
-      } else if (profile?.role === 'teacher' && !studentView && !['account','privacy','bible'].includes(route())) {
+      } else if (profile?.role === 'teacher' && !studentView && !['account','privacy','bible','topics'].includes(route())) {
         history.replaceState(null,'','#admin');
       }
       await render();
