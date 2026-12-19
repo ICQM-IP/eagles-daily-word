@@ -367,3 +367,20 @@ dialog::backdrop{background:#172638aa}
 .extra .pet{max-width:185px}
 @media(max-width:650px){.row{align-items:stretch}.row label{flex:1 1 140px}.extra .row>.chip{align-self:center}.extra .monthgrid span{font-size:.72rem}}
 
+
+/* Independent Bible reader */
+.reader[data-location] .verses p{cursor:text}
+.reader[data-location] .verses p:hover{outline:none}
+.reader[data-location] .verses p:focus{outline:2px solid var(--gold);outline-offset:3px}
+.reader[data-location] summary{list-style:none;margin:.65rem 0}
+.reader[data-location] summary::-webkit-details-marker{display:none}
+.reader[data-location] .sequence-fields select{width:100%;min-width:0;padding-inline:.45rem}
+.reader[data-location] .reader-head{margin-block:.8rem}
+.reader[data-location] .reader-title h1{font-size:clamp(1.45rem,6.6vw,2.6rem);line-height:1.25;text-wrap:balance}
+@media(max-width:540px){
+  .reader[data-location] .reader-title .bird{display:none}
+  .reader[data-location] .reader-title{padding-bottom:.6rem}
+  .reader[data-location] .stack,.reader[data-location] label,.reader[data-location] select{min-width:0;max-width:100%}
+  .reader[data-location] .segments button{padding:.4rem .45rem}
+  .reader[data-location] .reader-head .button{padding:.55rem .65rem}
+}
