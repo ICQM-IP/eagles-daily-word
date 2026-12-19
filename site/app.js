@@ -1,4 +1,4 @@
-import {tabs, topicPage, mountStudio, resetStudio} from './studio.js?v=50';
+import {tabs, topicPage, mountStudio, resetStudio, editionButton} from './studio.js?v=50';
 import {camp} from './camp.js?v=42';
 import {celebrate} from './student.js?v=44';
 import {adventure} from './adventure.js';
@@ -149,10 +149,13 @@ function chosenEdition(language) {
   return Object.hasOwn(translations[language],saved) ? saved : language;
 }
 const editions = {zh:chosenEdition('zh'), en:chosenEdition('en')};
-function editionPicker(language) {
-  return '<label>'+(language==='zh'?'中文譯本':'English version')+
-    '<select id="edition-'+language+'">'+Object.entries(translations[language]).map(([key,name])=>
-      '<option value="'+key+'"'+(key===editions[language]?' selected':'')+'>'+escape(name)+'</option>').join('')+'</select></label>';
+function rememberEdition(key) {
+  const language=Object.hasOwn(translations.zh,key)?'zh':'en';
+  if(!Object.hasOwn(translations[language],key))return;
+  lang=language;
+  editions[lang]=key;
+  local.setItem('eagles-lang',lang);
+  local.setItem('eagles-edition-'+lang,key);
 }
 function captureReader() {
   return {opened:!!main.querySelector('.reader details[open]'),dual:!!main.querySelector('.verses[data-dual]'),
@@ -236,8 +239,7 @@ async function freeBible(versions) {
         <label>章<select id="bible-chapter">${chapters}</select></label>
         <label>節<select id="bible-verse"><option value="">跳至</option>${jump}</select></label>
       </div>
-      <details><summary class="chip">譯本 · ${label('zh').split('（')[0]} ＋ ${label('en').split(' · ')[0]} ▾</summary>
-        <div class="stack">${editionPicker('zh')}${editionPicker('en')}</div></details>
+      <div class="row">${editionButton(versions[primary])}</div>
       <div class="row"><button class="chip" data-action="bible-dual" aria-pressed="${parallel}">${parallel?'✓ 中英對照':'中英對照'}</button>
         <button class="chip" data-action="bible-night">切換深淺色</button></div>
       ${warning}${biblePager(book,n)}
@@ -273,7 +275,7 @@ async function reading(plan, checks, now, versions) {
   return `<section class="reader"><div class="reader-head">${link('home','← 返回讀經計劃','text-button')}<span>DAY ${String(index+1).padStart(2,'0')} / ${plan.days.length} · ${zhDate.format(dayDate(plan,index))}</span></div>
     <div class="panel paper">
     <div class="reader-title"><div><p class="eyebrow">${escape(plan.title)}</p><h1>${escape(chapterName(ref))}</h1></div>${canvas(3, 'peek')}</div>
-    <div class="stack">${editionPicker('zh')}${editionPicker('en')}</div>${warning}
+    <div class="row">${editionButton(edition)}</div>${warning}
     <div class="reader-tools"><div class="segments" aria-label="經文語言"><button data-action="language" data-id="zh" aria-pressed="${lang==='zh'}">繁體中文</button><button data-action="language" data-id="en" aria-pressed="${lang==='en'}">English</button></div>
     <div class="segments"><button aria-label="縮小字體" data-action="font" data-id="down">A−</button><button aria-label="放大字體" data-action="font" data-id="up">A+</button></div></div>
     <div lang="${lang === 'en' ? 'en' : 'zh-Hant'}" class="verses font-${font}">${verses.map(([number,text]) => `<p data-verse="${escape(number)}"><sup>${escape(number)}</sup> ${escape(text)}</p>`).join('')}</div>
@@ -528,7 +530,6 @@ async function render({focus=false,readerDraft} = {}) {
     if(current==='bible' && place){
       local.setItem(bibleKey(),place);
       if(!biblePlace(location.hash.slice(7)))history.replaceState(null,'','#bible/'+place);
-      if(readerDraft?.opened)main.querySelector('details').open=true;
     }
     drawBirds(main);
     const chosen=activePlan();
@@ -568,11 +569,19 @@ async function render({focus=false,readerDraft} = {}) {
         store:uid?(api.demo?demoStore(uid,api.now):api.journey(uid,teacher)):null,
         ref:current==='bible'?place?.replace('/',' '):current==='read'?chosen?.days[selectedChapter]:null,
         day:dateKey,go:goto,postDraft:shareVerse,notify,refresh:()=>version===epoch&&render(),
-        openResult:(key,path)=>{
-          lang=Object.hasOwn(translations.zh,key)?'zh':'en';editions[lang]=key;
-          local.setItem('eagles-lang',lang);local.setItem('eagles-edition-'+lang,key);goto(path);
-        }
+        rememberEdition,
+        changeEdition:key=>{
+          if(version!==epoch)return;
+          const readerDraft=captureReader();
+          rememberEdition(key);
+          void render({readerDraft}).then(()=>main.querySelector('[data-tool="versions"]')?.focus({preventScroll:true}));
+        },
+        openResult:(key,path)=>{rememberEdition(key);goto(path)}
       })}catch(error){console.error(error);notify('延伸閱讀工具暫時未能載入。',true)}
+    }
+    if(current==='bible'&&readerDraft?.opened){
+      const quick=main.querySelector('#bible-book')?.closest('details');
+      if(quick)quick.open=true;
     }
     if (focus) {
       heading().setAttribute('tabindex','-1');
@@ -784,15 +793,6 @@ document.addEventListener('change',(event) => {
       event.target.value='';
       return;
     }
-  }
-  if(id==='edition-zh'||id==='edition-en'){
-    const language=id.slice(-2);
-    if(!Object.hasOwn(translations[language],value))return;
-    editions[language]=value;
-    local.setItem('eagles-edition-'+language,value);
-    const readerDraft=captureReader();
-    void render({readerDraft}).then(()=>main.querySelector('#'+id)?.focus({preventScroll:true}));
-    return;
   }
   if (id === 'demo-date' && value && Number.isFinite(midnight(value))) {
     api.setDate(value);
