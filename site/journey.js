@@ -242,12 +242,23 @@ async function reader(c,root,actions){
   const text=new Map(lines.map(l=>[l,l.textContent.replace(/^\d+\s*/,'')]));
   actions.dual=async()=>{
     const other=lang==='zh'?'en':'zh';
-    const translated=new Map((await (await fetch('./assets/bible/'+other+'/'+book+'.json')).json())[ch]);
+    if($('.parallel',wrap)){
+      for(const span of list('.parallel',wrap))span.remove();
+      wrap.removeAttribute('data-dual');
+      return;
+    }
+    const version=c.editions?.[other]||other;
+    const response=await fetch('./assets/bible/'+version+'/'+book+'.json');
+    if(!response.ok)throw Error('未能載入對照譯本，請稍後再試。');
+    const translated=new Map((await response.json())[ch]);
+    if(!wrap.isConnected)return;
+    wrap.dataset.dual=version;
     for(const line of lines){
       if($('.parallel',line))$('.parallel',line).remove();
       else line.insertAdjacentHTML('beforeend',`<span class="parallel" lang="${other}">${esc(translated.get(line.dataset.verse)||'—')}</span>`);
     }
   };
+  if(c.readerDraft?.dual)void actions.dual().catch(()=>c.notify('未能載入對照譯本，請再試。',true));
   const panel=document.createElement('div');
   $('.reading-actions',root).before(panel);
   panel.innerHTML=box('Daily Reflection · 今日反思',guideCard(p.guide,i,ref)+
@@ -263,7 +274,8 @@ async function reader(c,root,actions){
   let entries;
   try{entries=new Map((await store.mine()).map(e=>[e.id,e]))}catch{entries=new Map();c.notify('私人手帳未能載入，請稍後再試。',true);$('#thought',root).disabled=true}
   if(!wrap.isConnected)return;
-  $('#thought',root).value=entries.get(key)?.note||'';
+  $('#thought',root).value=c.readerDraft?.thought ?? (entries.get(key)?.note||'');
+  $('#thought',root).dataset.ready='true';
   actions.thought=async()=>{
     const note=$('#thought',root).value.trim();if(!note)throw Error('請先寫下感想。');
     await store.save(key,{ref,note});c.notify('已儲存在私人手帳。');
